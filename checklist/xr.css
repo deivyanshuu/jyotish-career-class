@@ -18,7 +18,6 @@ h1,h2,h3,.xsum{font-variant-numeric:lining-nums}
 .xt{font-size:.97rem;line-height:1.55}
 .xt i{color:var(--muted)}
 .xl.done .xt{color:var(--muted)}
-.xc .xt{box-shadow:inset 2px 0 0 var(--accent);padding-left:9px}
 textarea.xn{display:block;width:100%;margin:var(--s3) 0 0;min-height:2.4em;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;font-size:.95rem;line-height:1.5;background:var(--paper);resize:vertical;overflow:hidden}
 textarea.xn:focus{border-color:var(--accent);box-shadow:none}
 .xn-ro{margin:var(--s2) 0 0;white-space:pre-wrap}
@@ -67,7 +66,7 @@ textarea.xn:focus{border-color:var(--accent);box-shadow:none}
 /* a note under any line: the pen opens it */
 .xlr{display:flex;align-items:flex-start;gap:4px}
 .xlr .cktop{flex:1;min-width:0}
-.xpen{flex:none;border:0;background:none;margin:0;padding:5px 4px;color:var(--rule-strong);cursor:pointer;line-height:0;border-radius:3px}
+.xpen{flex:none;border:0;background:none;margin:0;padding:5px 4px;color:var(--muted);cursor:pointer;line-height:0;border-radius:3px}
 .xpen svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 .xpen:hover,.xpen[aria-expanded="true"]{color:var(--accent)}
 .xpen.has{color:var(--accent)}
