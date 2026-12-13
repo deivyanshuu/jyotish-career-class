@@ -349,7 +349,7 @@ function renderClass(){
   <section class="sec"><header><h2>Workbooks</h2></header><div class="body"><div class="slist" id="slist"></div></div></section>
   <section class="sec"><header><h2>Your name</h2><p>Shown to classmates when the platform can’t show your name.</p></header><div class="body">
    <form class="form" id="nameform"><label><span class="label">Display name</span><input type="text" id="myname" maxlength="60"></label><button class="btn" type="submit">Save</button><span class="small muted" id="namemsg" role="status"></span></form></div></section>
-  <section class="sec"><header><h2>Access</h2></header><div class="body"><p>Your charts and notes can be seen by everyone this page is shared with. To fill in a workbook, a classmate needs the page shared with them as a Contributor; a public link only lets people read.</p></div></section>`;
+  <section class="sec"><header><h2>Access</h2></header><div class="body"><p>Anyone with the link types their name once and fills in their own workbook. Everyone can read every workbook, but only its owner can change it.</p></div></section>`;
  const nm=$("#myname");nm.value=ME&&PEOPLE[ME]||"";nm.disabled=!canEdit();$("#nameform button").disabled=!canEdit();
  $("#nameform").onsubmit=async e=>{e.preventDefault();if(!canEdit())return;const v=nm.value.trim().slice(0,60);const msg=$("#namemsg");msg.textContent="Saving…";
   try{await enqueue("people/"+ME,()=>db.doc("people/"+ME).set({n:v}));if(v)PEOPLE[ME]=v;else delete PEOPLE[ME];msg.textContent="Saved."}catch(err){msg.textContent="Couldn’t save. Try again."}};
