@@ -344,7 +344,7 @@ function renderWorkbook(uid,ed){
  RV.bind();RX.grow($(".notes"));
 }
 function renderClass(){
- M.innerHTML=`<div class="ph"><p class="label">Everyone</p><h1>Classmates</h1><p class="lede">Every workbook on this page. Open one to read it alongside your own.</p></div>
+ M.innerHTML=`<div class="ph"><p class="label">Everyone</p><h1>Classmates</h1><p class="lede">Every workbook on this page. Open one to read it alongside your own.</p><div class="vak"><p class="vak-dev" lang="sa">सत्यं ब्रूयात् प्रियं ब्रूयात् न ब्रूयात् सत्यमप्रियम्।<br>प्रियं च नानृतं ब्रूयात् एष धर्मः सनातनः॥</p><p class="vak-en">Speak the truth, speak it pleasantly; do not speak an unpleasant truth, nor a pleasant untruth. This is the eternal dharma. <span class="muted">Manusmriti 4.138</span></p><p class="vak-en">As students of Jyotisha we have vak siddhi. When you read a classmate’s chart, say only what is kind and helpful.</p></div></div>
   <p class="banner" id="banner"></p>
   <section class="sec"><header><h2>Workbooks</h2></header><div class="body"><div class="slist" id="slist"></div></div></section>
   <section class="sec"><header><h2>Your name</h2><p>Shown to classmates when the platform can’t show your name.</p></header><div class="body">

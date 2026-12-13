@@ -220,3 +220,8 @@ details.remind li{margin:2px 0;line-height:1.45}
 @media (max-width:640px){.pinrow select{min-width:7rem}.pinrow #savestate{display:none}}
 .pinrow .opt{font-size:.8rem;padding:0 8px;line-height:1.6}
 .pinrow select{min-width:0;max-width:9.5rem}
+
+/* the verse at the top of Classmates */
+.vak{margin:var(--s5) 0 0;max-width:var(--measure)}
+.vak-dev{font-family:var(--dev);font-size:1.05rem;line-height:1.7;margin:0 0 var(--s2)}
+.vak-en{margin:0 0 var(--s1);font-size:.95rem;line-height:1.5;color:var(--ink-2)}
