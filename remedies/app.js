@@ -498,7 +498,7 @@ function paintSkills(arg){
 VIEWS.class=()=>{
  setTimeout(()=>{REFRESH=()=>paintClass();paintClass();const f=$("#nameform");if(f)f.onsubmit=async e=>{e.preventDefault();const m=$("#namemsg");const v=$("#myname").value.trim();if(!v){m.textContent="Type a name first.";return}m.textContent="Saving…";try{await writeName(v);m.textContent="Saved."}catch(err){refused(err);m.textContent=err&&err.code==="invalid_argument"?"This page is read-only for you.":"That didn’t save. Please try again."}}},0);
  return `${ph("Everyone","The class","Who has tagged what so far.")}${stateBar}
- ${sec("Your name","Shown beside your tags when the platform can’t show it.",`<form class="form" id="nameform"><label><span class="label">Display name</span><input type="text" id="myname" maxlength="60" value="${esc(ME&&PEOPLE[ME]||"")}"></label><button class="btn" type="submit">Save</button><span class="msg small muted" id="namemsg" role="status"></span></form>`)}
+ ${sec("Your name","Shown beside your tags once you display them to your classmates.",`<form class="form" id="nameform"><label><span class="label">Display name</span><input type="text" id="myname" maxlength="60" value="${esc(ME&&PEOPLE[ME]||"")}"></label><button class="btn" type="submit">Save</button><span class="msg small muted" id="namemsg" role="status"></span></form>`)}
  ${sec("Contributors","",`<div id="classlist"></div>`)}
  ${sec("Access","",`<p>Your tags save only in this browser until you press Display to my classmates at the top of the page. Then everyone with the link can see them, but only you can change them. Press the button again to take them down; your copy stays in this browser.</p>`)}`;
 };
