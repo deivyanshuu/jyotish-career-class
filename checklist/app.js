@@ -184,6 +184,7 @@ let SAVE="";
 function clean(d){
  const o={notes:{},careers:[],votes:{},md:null,t:0};if(!d||typeof d!=="object")return o;
  if(d.notes&&typeof d.notes==="object"){const n=d.notes;for(const k in n){if((FKEYS.has(k)||RX.key(k))&&typeof n[k]==="string")o.notes[k]=n[k].slice(0,12000)}
+  const MV=window.NOTES_MOVED||{};for(const k in n){if(typeof n[k]!=="string"||!n[k].trim())continue;const m=/^([ln])_(.+)$/.exec(k);if(!m||!MV[m[2]])continue;const t=m[1]+"_"+MV[m[2]];if(t in n)continue;if(m[1]==="l"){if(!o.notes[t])o.notes[t]=n[k]}else{const cur=o.notes[t]||"",v=n[k].trim();if(!cur.includes(v))o.notes[t]=((cur.trim()?cur.trim()+"\n\n":"")+v).slice(0,12000)}}
   for(const t in MERGE){if((o.notes[t]||"").trim())continue;const parts=MERGE[t].map(([k,l])=>typeof n[k]==="string"&&n[k].trim()?`${l}: ${n[k].trim()}`:"").filter(Boolean);if(parts.length)o.notes[t]=parts.join("\n\n").slice(0,12000)}}
  if(Array.isArray(d.careers)){const seen=new Set();d.careers.slice(0,24).forEach((x,j)=>{let c=null;
    if(typeof x==="string")c={i:"l"+j,n:x};else if(x&&typeof x==="object"&&typeof x.n==="string"&&typeof x.i==="string"&&CID.test(x.i))c={i:x.i,n:x.n};
