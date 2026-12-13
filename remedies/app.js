@@ -192,7 +192,7 @@ function openTag(col,key){
   $("#tform",d).onsubmit=async e=>{e.preventDefault();
    const val={g:$$(".gpicks [aria-pressed=true]",d).map(b=>b.dataset.g),p:[...chosen],o:$("#pother",d).value.trim(),c:$("#pcom",d).value.trim(),t:Date.now()};
    const c=clean(val);msg.className="msg";msg.textContent="Saving…";
-   try{await writeEntry(col,key,c);msg.textContent=c?"Saved. The class can see it now.":"Nothing to save, so your tags were cleared.";if(!c)return}
+   try{await writeEntry(col,key,c);msg.textContent=c?(window.__shared?"Saved. The class can see it now.":"Saved in this browser."):"Nothing to save, so your tags were cleared.";if(!c)return}
    catch(err){refused(err);msg.className="msg err";msg.textContent=err&&err.code==="invalid_argument"?"This page is read-only for you. Ask for Contributor access to add tags.":err&&err.code==="quota_exceeded"?"The page’s store is full, so this couldn’t be saved.":"That didn’t save. Please try again."}};
   const del=$("#tdel",d);if(del)del.onclick=async()=>{msg.className="msg";msg.textContent="Removing…";try{await writeEntry(col,key,null);msg.textContent="Your tags on this one are removed."}catch(err){refused(err);msg.className="msg err";msg.textContent="That didn’t go through. Please try again."}};
  }
@@ -233,7 +233,7 @@ ${sec("Avatar and Mahavidya of each graha","From the class slide on the Dasa Ava
  ${GK.map(id=>{const g=G[id];return `<tr><td data-l="Graha"><a href="#names/${id}">${gmark(id)}</a></td><td data-l="Avatar">${g.av}</td><td data-l="Mahavidya">${g.mv}</td><td data-l="MKS">${ord(g.mks)}${g.d10!==g.mks?` · ${ord(g.d10)} in the D10`:""}</td><td data-l="Debilitated">${g.deb||"—"}</td></tr>`}).join("")}
  <tr><td data-l="Graha"><b>Lagna</b></td><td data-l="Avatar">Kalki</td><td data-l="Mahavidya">Bhairavi</td><td></td><td></td></tr></tbody></table></div>`)}
 ${sec("How the class fills this in","Nothing here is pre-tagged.",`
- <ol class="steps"><li>Open the <a href="#vsn">Vishnu Sahasranama</a>, the <a href="#lsn">Lalitha Sahasranama</a> or the <a href="#sl">Saundarya Lahari</a> and tap any name or shloka.</li><li>Pick the graha energy you feel in it, the professions or activities it would motivate or give skill for, and add a comment.</li><li>Save. Everyone sees everyone’s tags at once, and the tables <a href="#professions">by profession</a> and <a href="#skills">by skill</a> build themselves.</li></ol>
+ <ol class="steps"><li>Open the <a href="#vsn">Vishnu Sahasranama</a>, the <a href="#lsn">Lalitha Sahasranama</a> or the <a href="#sl">Saundarya Lahari</a> and tap any name or shloka.</li><li>Pick the graha energy you feel in it, the professions or activities it would motivate or give skill for, and add a comment.</li><li>Save. Your tags stay in this browser until you press Display to my classmates. Then everyone sees them, and the tables <a href="#professions">by profession</a> and <a href="#skills">by skill</a> build themselves.</li></ol>
  <p class="note" id="classcount">${classLine()}</p>
  <p class="small muted">Name meanings follow Swami Krishnananda’s rendering of Adi Shankara’s commentary. The mantra forms, the English of the verses that carry no names, and the professions list are AI drafts made for this page and are marked where they appear. Please check them with the teacher.</p>`)}`;
 
@@ -500,7 +500,7 @@ VIEWS.class=()=>{
  return `${ph("Everyone","The class","Who has tagged what so far.")}${stateBar}
  ${sec("Your name","Shown beside your tags when the platform can’t show it.",`<form class="form" id="nameform"><label><span class="label">Display name</span><input type="text" id="myname" maxlength="60" value="${esc(ME&&PEOPLE[ME]||"")}"></label><button class="btn" type="submit">Save</button><span class="msg small muted" id="namemsg" role="status"></span></form>`)}
  ${sec("Contributors","",`<div id="classlist"></div>`)}
- ${sec("Access","",`<p>Anyone the page is shared with can read every tag. To add tags, a classmate needs the page shared with them as a Contributor. A public link only lets people read.</p>`)}`;
+ ${sec("Access","",`<p>Your tags save only in this browser until you press Display to my classmates at the top of the page. Then everyone with the link can see them, but only you can change them. Press the button again to take them down; your copy stays in this browser.</p>`)}`;
 };
 function paintClass(){
  const el=$("#classlist");if(!el)return;const ids=new Set();COLS.forEach(c=>Object.keys(TG[c]).forEach(u=>{if(Object.keys(TG[c][u]).length)ids.add(u)}));
