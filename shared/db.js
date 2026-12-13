@@ -7,7 +7,8 @@
 (function () {
   if (window.claude) return;
   window.__webSave = true;
-  const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const HERE = (document.currentScript && document.currentScript.src) || location.href;
+  const SDK = new URL("vendor/", HERE).href; /* Firebase 10.12.2 browser files (Apache-2.0, from the official firebase npm package), kept in this repo */
   const LS = "cnotes.";
   const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v === null ? d : JSON.parse(v) } catch (e) { return d } };
   const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)) } catch (e) { throw { code: "resource_exhausted" } } };
@@ -49,6 +50,7 @@
       }
       const fb = window.firebase; fb.initializeApp(cfg);
       const auth = fb.auth(), fs = fb.firestore();
+      fs.settings({ experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false, merge: true }); /* works through school and office networks that block streaming */
       const u = auth.currentUser || await new Promise((ok, no) => { const off = auth.onAuthStateChanged(x => { if (x) { off(); ok(x) } }); auth.signInAnonymously().catch(e => { off(); no(e) }) });
       const err = e => { throw (e && e.code === "permission-denied") ? { code: "invalid_argument" } : e };
       const snapDoc = s => ({ id: s.id, exists: s.exists, data: () => s.data(), metadata: s.metadata });
