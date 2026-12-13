@@ -43,7 +43,7 @@ function dasha(md){
 }
 
 /* ================================================= CHARTS */
-const TABS=[["d1","D1"],["chalit","Chalit"],["d9","D9"],["d10","D10"],["amsha","Amsha rulers"],["ashtaka","Ashtakavarga"],["kp","KP"],["x1","Other 1"],["x2","Other 2"]];
+const TABS=[["d1","D1"],["chalit","Chalit"],["d9","D9"],["d10","D10"],["amsha","Amsha rulers"],["ashtaka","Ashtakavarga"],["kp","KP"],["x1","Graha longitudes"]];
 const TABK=TABS.map(t=>t[0]);
 const IMGOK=s=>typeof s==="string"&&s.length<300000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 const LIMIT=230000;
