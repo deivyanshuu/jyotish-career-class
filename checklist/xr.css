@@ -63,3 +63,18 @@ textarea.xn:focus{border-color:var(--accent);box-shadow:none}
 .empty-chart h3{font-variant-numeric:lining-nums}
 .xfold > textarea.xn{width:calc(100% - 28px)}
 .nsec > p.xgo{max-width:none}
+
+/* a note under any line: the pen opens it */
+.xlr{display:flex;align-items:flex-start;gap:4px}
+.xlr .cktop{flex:1;min-width:0}
+.xpen{flex:none;border:0;background:none;margin:0;padding:5px 4px;color:var(--rule-strong);cursor:pointer;line-height:0;border-radius:3px}
+.xpen svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.xpen:hover,.xpen[aria-expanded="true"]{color:var(--accent)}
+.xpen.has{color:var(--accent)}
+.xpen.has svg path:first-child{fill:currentColor;fill-opacity:.28}
+textarea.xln{display:block;width:calc(100% - 28px);margin:4px 0 2px 28px;min-height:2em;padding:3px 4px;border:0;border-bottom:1px dotted var(--rule-strong);border-radius:0;background:transparent;font-size:.92rem;line-height:1.5;resize:none;overflow:hidden}
+textarea.xln:focus{border-bottom:1px solid var(--accent);box-shadow:none;outline:none}
+textarea.xln[hidden]{display:none}
+.xln-ro{margin:3px 0 2px 28px;font-size:.92rem;line-height:1.5;color:var(--ink-2);white-space:pre-wrap}
+.xln-ro:empty{display:none}
+.xln-ro::before{content:"✎ ";color:var(--muted)}

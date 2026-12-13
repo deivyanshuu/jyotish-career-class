@@ -469,7 +469,7 @@ function paintSummary(){
 function paintFilled(){
  const el=$("#filled");if(!el)return;const uid=viewUid();let n;
  if(uid===ME&&view()==="me"){n=$$("textarea[data-k]").filter(t=>!isCK(t.dataset.k)&&t.value.trim()).length+(dasha(MD)?1:0)+(CAREERS.some(c=>c.n.trim())?1:0)}
- else{const d=STUDENTS[uid]||clean(null);n=Object.values(d.notes).filter(v=>v.trim()).length+(d.md?1:0)+(d.careers.length?1:0)}
+ else{const d=STUDENTS[uid]||clean(null);n=Object.entries(d.notes).filter(([k,v])=>!isCK(k)&&v.trim()).length+(d.md?1:0)+(d.careers.length?1:0)}
  el.textContent=`${n} of ${ALLF+2} filled`;
 }
 function paintSave(t,err){SAVE=t;const el=$("#savestate");if(el){el.textContent=t;el.classList.toggle("err",!!err)}}
