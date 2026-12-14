@@ -49,7 +49,8 @@
     const docs = mine(s.col) ? loc : loc.concat((s.remote || []).filter(d => d.id !== ME && !seen.has(d.id)));
     s.fn({ docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: { fromCache: false } });
   }
-  const changed = p => { const c = parent(p); setTimeout(() => subs.forEach(s => { if (s.col === c) emit(s) }), 0) };
+  let onChange = () => {};
+  const changed = p => { const c = parent(p); setTimeout(() => { subs.forEach(s => { if (s.col === c) emit(s) }); onChange() }, 0) };
 
   /* copies of own documents that the class database hasn't confirmed yet */
   const dirty = () => lsGet("dirty", []);
@@ -140,6 +141,45 @@
     await Promise.all([...ps].map(p => FS.doc(p).delete()));
     lsSet("dirty", []); lsSet("share", false);
   }
+  /* ---------- Delete entry: every entry of your own, one at a time ---------- */
+  const TABN = { d1: "D1", chalit: "Chalit", d9: "D9", d10: "D10", amsha: "Amsha rulers", ashtaka: "Ashtakavarga", kp: "KP", x1: "Graha longitudes", x2: "Chart 2" };
+  const COLN = { vsn: "Vishnu name", lsn: "Lalitha name", nt: "Narayana texts, line", sl: "Saundarya Lahari, shloka" };
+  function nameOf(col, key) {
+    const set = col === "vsn" ? window.VSN : col === "lsn" ? window.LSN : null;
+    const r = set && set.names && set.names[+key - 1];
+    return r && r[0] === +key ? " · " + r[2] : "";
+  }
+  function myEntries() {
+    const out = [];
+    lpaths().filter(mine).sort().forEach(p => {
+      const s = p.split("/"), v = lget(p);
+      if (v === undefined) return;
+      if (s[0] === "students" && s[2] === "charts") out.push({ label: "Chart: " + (TABN[s[3]] || s[3]), go: () => db.doc(p).delete() });
+      else if (s[0] === "students" && s.length === 2) out.push({ label: "Workbook notes, ticks and career options", go: () => db.doc(p).delete() });
+      else if (COLN[s[0]] && v && v.e && typeof v.e === "object")
+        Object.keys(v.e).filter(k => v.e[k]).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0) || a.localeCompare(b))
+          .forEach(k => out.push({ label: COLN[s[0]] + " " + k + nameOf(s[0], k), go: () => db.doc(p).update({ e: { [k]: null } }) }));
+    });
+    return out;
+  }
+  const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let delMsg = "";
+  function delPanel() {
+    let f = document.querySelector(".delbar");
+    if (!f) { f = document.createElement("div"); f.className = "namebar delbar"; document.body.appendChild(f) }
+    const list = myEntries();
+    f.innerHTML = '<div class="db-h"><b>Delete one of your entries</b><span class="db-m" role="status">' + escH(delMsg) + '</span><button type="button" class="nb-x">Close</button></div>'
+      + (list.length ? '<ul>' + list.map((x, i) => '<li><span>' + escH(x.label) + '</span><button type="button" class="nb-x" data-i="' + i + '">Delete</button></li>').join("") + '</ul>' : '<p>You have no entries left.</p>');
+    f.querySelector(".db-h .nb-x").onclick = () => { delMsg = ""; f.remove() };
+    f.querySelectorAll("[data-i]").forEach(b => b.onclick = async () => {
+      const x = list[+b.dataset.i];
+      if (!confirm("Delete “" + x.label + "”? " + (SHARE ? "It goes from this browser and from the class page." : "It goes from this browser.") + " Classmates’ entries stay.")) return;
+      b.disabled = true; b.textContent = "Deleting…";
+      try { await x.go(); delMsg = "Deleted: " + x.label; delPanel() }
+      catch (e) { b.disabled = false; b.textContent = "Try again" }
+    });
+  }
+
   function askName(then) {
     if (document.querySelector(".namebar")) return;
     const f = document.createElement("form");
@@ -153,7 +193,8 @@
     const tools = document.querySelector(".mast .tools"); if (!tools || document.getElementById("share")) return;
     const st = document.createElement("style");
     st.textContent = "#share[aria-pressed=true]{border-color:var(--ink-2,#555);color:var(--ink,#222)}#share:disabled{opacity:.6;cursor:default}"
-      + ".namebar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;padding:10px 16px;background:var(--paper,#f6f1e6);border-top:1px solid var(--rule-strong,#bba);font-size:.9rem}.namebar label{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:var(--ink-2,#444)}.namebar input{font:inherit;border:0;border-bottom:1px solid var(--ink,#222);background:none;padding:2px 0;min-width:12em;color:var(--ink,#222)}.namebar button{font:inherit;padding:4px 14px;border:1px solid var(--ink,#222);background:var(--ink,#222);color:var(--paper,#fff);cursor:pointer}.namebar .nb-x{background:none;color:var(--ink,#222)}";
+      + ".namebar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;padding:10px 16px;background:var(--paper,#f6f1e6);border-top:1px solid var(--rule-strong,#bba);font-size:.9rem}.namebar label{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:var(--ink-2,#444)}.namebar input{font:inherit;border:0;border-bottom:1px solid var(--ink,#222);background:none;padding:2px 0;min-width:12em;color:var(--ink,#222)}.namebar button{font:inherit;padding:4px 14px;border:1px solid var(--ink,#222);background:var(--ink,#222);color:var(--paper,#fff);cursor:pointer}.namebar .nb-x{background:none;color:var(--ink,#222)}"
+      + ".delbar{display:block;max-height:55vh;overflow:auto}.delbar .db-h{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}.delbar .db-m{flex:1;color:var(--ink-2,#444)}.delbar ul{list-style:none;margin:0;padding:0}.delbar li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--rule,#ddd)}.delbar p{margin:4px 0}";
     document.head.appendChild(st);
     const b = document.createElement("button");
     b.type = "button"; b.className = "tbtn"; b.id = "share";
@@ -171,6 +212,13 @@
     b.onclick = () => { if (!FS) return; if (!SHARE && !myName()) askName(go); else go() };
     tools.insertBefore(b, tools.firstChild);
     paint();
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "tbtn"; del.id = "delentry"; del.textContent = "Delete entry";
+    del.title = "Delete any one of your own entries";
+    del.onclick = delPanel;
+    tools.insertBefore(del, b.nextSibling);
+    const paintDel = () => { del.hidden = !myEntries().length; if (document.querySelector(".delbar")) delPanel() };
+    onChange = paintDel; paintDel();
   }
   const show = () => start().then(button);
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", show); else show();
