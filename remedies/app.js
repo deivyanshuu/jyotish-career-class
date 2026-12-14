@@ -171,7 +171,7 @@ function openTag(col,key){
    <p class="small muted" style="margin:var(--s2) 0 0">The list was drafted by Claude. Anything missing goes in the box below.</p>
    <label style="display:flex;flex-direction:column;margin-top:var(--s4)"><span class="label">Other professions, comma separated</span><input type="text" id="pother" maxlength="240" value="${esc(mine.o)}"></label>
    <label style="display:flex;flex-direction:column;margin-top:var(--s4)"><span class="label">Comment</span><textarea id="pcom" maxlength="2000" rows="3" placeholder="Why this name fits, what the teacher said, an example from a chart">${esc(mine.c)}</textarea></label>
-   <div class="actions"><button class="btn" type="submit">Save</button>${TG[col][ME]?.[key]?`<button class="btn ghost" type="button" id="tdel">Remove my tags</button>`:""}<span class="msg" id="tmsg" role="status"></span></div></form>`
+   <div class="actions"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" id="tdel"${TG[col][ME]?.[key]?"":" hidden"}>Delete my entry</button><span class="msg" id="tmsg" role="status"></span></div></form>`
   :`<p class="ro">${DBSTATE!=="on"?"Shared tags aren’t available in this view.":"You can read the class’s tags here. Adding your own needs Contributor access to this page."}</p>`}
   <h3>Everyone’s tags</h3><div id="others"></div>
  </div>`;
@@ -192,15 +192,28 @@ function openTag(col,key){
   $("#tform",d).onsubmit=async e=>{e.preventDefault();
    const val={g:$$(".gpicks [aria-pressed=true]",d).map(b=>b.dataset.g),p:[...chosen],o:$("#pother",d).value.trim(),c:$("#pcom",d).value.trim(),t:Date.now()};
    const c=clean(val);msg.className="msg";msg.textContent="Saving…";
-   try{await writeEntry(col,key,c);msg.textContent=c?(window.__shared?"Saved. The class can see it now.":"Saved in this browser."):"Nothing to save, so your tags were cleared.";if(!c)return}
+   try{await writeEntry(col,key,c);msg.textContent=c?(window.__shared?"Saved. The class can see it now.":"Saved in this browser."):"Nothing to save, so your tags were cleared.";$("#tdel",d).hidden=!c;if(!c)return}
    catch(err){refused(err);msg.className="msg err";msg.textContent=err&&err.code==="invalid_argument"?"This page is read-only for you. Ask for Contributor access to add tags.":err&&err.code==="quota_exceeded"?"The page’s store is full, so this couldn’t be saved.":"That didn’t save. Please try again."}};
-  const del=$("#tdel",d);if(del)del.onclick=async()=>{msg.className="msg";msg.textContent="Removing…";try{await writeEntry(col,key,null);msg.textContent="Your tags on this one are removed."}catch(err){refused(err);msg.className="msg err";msg.textContent="That didn’t go through. Please try again."}};
+  $("#tdel",d).onclick=()=>deleteMine(d);
  }
  if(!d.open)d.showModal();
 }
+/* delete your own entry on the open name or verse: from the page, this browser and the class database */
+async function deleteMine(d){
+ const msg=$("#tmsg",d),col=DLG.col,key=DLG.key;
+ if(!confirm("Delete your entry on this one? Classmates’ entries stay."))return;
+ msg.className="msg";msg.textContent="Deleting…";
+ try{await writeEntry(col,key,null);
+  $$(".gpicks [aria-pressed=true]",d).forEach(b=>b.setAttribute("aria-pressed","false"));
+  const po=$("#pother",d),pc=$("#pcom",d);if(po)po.value="";if(pc)pc.value="";
+  $$("#plist input:checked",d).forEach(i=>{i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))});
+  $("#tdel",d).hidden=true;msg.textContent="Your entry is deleted."}
+ catch(err){refused(err);msg.className="msg err";msg.textContent="That didn’t go through. Please try again."}
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".delmine"))return;const d=e.target.closest("dialog");if(d)deleteMine(d)});
 function dlgOthers(){
  const el=$("#others");if(!el)return;const ts=tagsFor(DLG.col,DLG.key);
- el.innerHTML=ts.length?`<ul class="others">${ts.map(t=>`<li><span class="by">${esc(youOr(t.uid))}</span> <span class="muted small">${t.t?esc(new Date(t.t).toLocaleDateString(undefined,{day:"numeric",month:"short"})):""}</span>
+ el.innerHTML=ts.length?`<ul class="others">${ts.map(t=>`<li><span class="by">${esc(youOr(t.uid))}</span> <span class="muted small">${t.t?esc(new Date(t.t).toLocaleDateString(undefined,{day:"numeric",month:"short"})):""}</span>${t.uid===ME&&DBSTATE==="on"&&!RO?` <button class="linkbtn small delmine" type="button">Delete</button>`:""}
   <div>${t.g.map(g=>gshort(g)).join(" ")}${t.g.length&&(t.p.length||t.o)?" · ":""}${[...t.p.map(p=>esc(PL[p])),...others(t.o).map(esc)].join(", ")}</div>${t.c?`<p class="c">${esc(t.c)}</p>`:""}</li>`).join("")}</ul>`:`<p class="empty">No one has tagged this yet.</p>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tag]");if(!b)return;e.preventDefault();const i=b.dataset.tag.indexOf(":");openTag(b.dataset.tag.slice(0,i),b.dataset.tag.slice(i+1))});
