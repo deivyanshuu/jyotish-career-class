@@ -5,7 +5,7 @@ const N=window.NOTES||[];
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const at=id=>N.findIndex(s=>s.id===id);
-const PARTS=[{id:"p1",t:"D1",s:N.slice(0,at("s40"))},{id:"p2",t:"D10",s:N.slice(at("s40"),at("s71"))},{id:"p3",t:"Can I be a Jyotishi?",s:N.slice(at("s71"))}];
+const NP=window.NOTE_PARTS||[{id:"p1",t:"D1",from:N[0]&&N[0].id}];const PARTS=NP.map((p,i)=>({id:p.id,t:p.t,s:N.slice(at(p.from),i+1<NP.length?at(NP[i+1].from):N.length)}));
 const IDS=new Set(PARTS.map(p=>p.id));N.forEach(s=>{IDS.add(s.id);s.b.forEach(b=>{IDS.add(b.id);b.l.forEach(l=>IDS.add(l.id))})});
 const key=k=>typeof k==="string"&&/^[ln]_/.test(k)&&IDS.has(k.slice(2));
 const partOf=id=>PARTS.find(p=>p.id===id||p.s.some(s=>s.id===id));
