@@ -45,6 +45,10 @@ h3{font-size:1.4rem}
 .inv-rot .inv-dev{font-family:var(--dev)}
 @media (max-width:900px){ .invocation{position:static;transform:none;width:auto;order:2;flex-basis:100%;padding:0 0 var(--s3)} }
 @media (max-width:560px){ .inv-rot p{font-size:.8rem} }
+/* with the Delete entry button showing, keep the verse clear of the buttons */
+body:has(#delentry:not([hidden])) .invocation{left:calc(50% - 60px);width:min(620px, calc(100% - 720px))}
+@media (max-width:1100px){ body:has(#delentry:not([hidden])) .invocation{position:static;transform:none;left:auto;width:auto;order:2;flex-basis:100%;padding:0 0 var(--s3)} }
+
 
 /* ---------- masthead ---------- */
 .mast{border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:20}
