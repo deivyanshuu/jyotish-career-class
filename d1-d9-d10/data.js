@@ -187,25 +187,25 @@ const BZ=[
   B("z1f","Saturn's influence on the 10th",["Leads to a job"]),
   B("z1g","Desire for autonomy",[
    "Rahu in 3, 10 or 11: craves autonomy, hates subordination",
-   "Rahu + Mars: not fit for subordination; risk takers, disruptive"]),
+   "Rahu–Mars: not fit for subordination; risk takers, disruptive"]),
   B("z1h","Darakaraka",[
    "DK afflicted: don't recommend partnership; solo business is better",
-   "DK weak: money doesn't motivate the native"]),
+   "DK weak: money doesn't motivate you"]),
   B("z1i","Salary or fees (slides 19–21)",[
-   "6L in the 10th: start with a job that puts assigned service duties in front of the person",
+   "6L in the 10th: start with a job; assigned service duties come first",
    "For independent work, read the 7L: its condition, the 11th for gains and the D10 7th for work coming directly from clients. Read the 7L and its dasha before dating a move to consulting",
    "Same field, different work: name the task first, then say which lord carries it into the profession (e.g. caterer: 10L in the 2nd, with the 7th for customers and the 11th for orders; food reviewer: 3L in the 10th for travel, recording, publishing)",
-   "Saturn aspecting the 10th, or the 6th lord related: start from a modest job (class note)",
-   "Ask the person their preferences when choosing among options (class note)"])]),
+   "Saturn aspecting the 10th, or a related 6L: start from a modest job (class note)",
+   "Ask their preferences when choosing among options (class note)"])]),
  S("z2","2","D10: 7th house","",[
-  B("z2l",null,[],{go:{to:"b-c2_7",t:"D10 7th bhava",up:true},nobox:true}),
   B("z2a","Mercury: dignity, MKS, rashi",[
    "Mercury should not be MKS in any way (from AK, AL of D10 or D10 Lagna)"],
-   {go:{to:"s-c1",t:"D10 Placements and dignity",up:true}}),
+   {go:{to:"s-c1",t:"Tag Mercury in Placements and dignity",up:true}}),
   B("z2b","Timing: Mahadashas and Antardashas",[
    "MD and AD lords connected with the 7th, 10th and 11th in D10: business activates",
    "Dasha of the 7th or 11th lord running: timing is ripe",
-   "Dashas of grahas aspecting the 7th lead to business; dasha over, business over"])])];
+   "Dashas of grahas aspecting the 7th lead to business; dasha over, business over"],
+   {go:{to:"b-c2_7",t:"D10 7th bhava",up:true}})])];
 
 const PARTS=[
  {id:"d1",t:"D1",s:"Overall life",secs:D1},

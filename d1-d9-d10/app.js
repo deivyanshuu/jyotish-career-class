@@ -224,7 +224,7 @@ function blockHTML(b,ed,first){
  const head=b.h?`<h4 class="xh">${esc(b.h)}${b.note?` <span class="xnote">(${esc(b.note)})</span>`:""}${go(b.go)}${b.tags?` <span class="tags chips" data-k="t_${b.id}" data-v=""></span>`:""}</h4>${b.sub?`<p class="xsub">${esc(b.sub)}</p>`:""}`:(b.go?`<p class="xsub">${go(b.go)}</p>`:"");
  const lines=b.l.length?`<ol class="xlist">${b.l.map((l,i)=>line(l,b.id+"_"+i,ed)).join("")}</ol>`:"";
  const big=b.big?`<div class="bigs">${b.big.map(([id,h,s])=>`<div class="big" id="b-${id}"><h5 class="xh5">${esc(h)}</h5><p class="xsub">${esc(s)}</p>${box("n_"+id,ed,"Your notes")}</div>`).join("")}</div>`:"";
- return `<div class="xb${b.tags?" ent":""}${b.big?" hasbig":""}" id="b-${b.id}">${head}${b.amsha?amshaHTML(b,ed):""}${b.tags&&ed?pickerHTML(b):""}${lines}${big}${b.nobox?"":box("n_"+b.id,ed,b.big?"Overall notes on this bhava":"Your notes")}</div>`;
+ return `<div class="xb${b.tags?" ent":""}${b.big?" hasbig":""}" id="b-${b.id}">${head}${b.amsha?amshaHTML(b,ed):""}${b.tags&&ed?pickerHTML(b):""}${lines}${big}${box("n_"+b.id,ed,b.big?"Overall notes on this bhava":"Your notes")}</div>`;
 }
 function kpHTML(ed){
  return `<details class="xfold kp"><summary><span class="xsum">Open the KP indicators</span></summary><ol class="kplist">${KP.map(([p,h],i)=>{const r="r_kp"+i,n="n_kp"+i;
@@ -269,7 +269,7 @@ function renderClass(){
   try{await enqueue("people/"+ME,()=>db.doc("people/"+ME).set({n:v}));if(v)PEOPLE[ME]=v;else delete PEOPLE[ME];msg.textContent="Saved."}catch(err){msg.textContent="Couldn’t save. Try again."}};
  paintClass();paintBanner();
 }
-const ALLK=PARTS.reduce((n,p)=>n+p.secs.reduce((m,s)=>m+s.b.reduce((q,b)=>q+(b.nobox?0:1)+(b.big?b.big.length:0),0),0),0)+2;
+const ALLK=PARTS.reduce((n,p)=>n+p.secs.reduce((m,s)=>m+s.b.reduce((q,b)=>q+1+(b.big?b.big.length:0),0),0),0)+2;
 function paintClass(){
  const el=$("#slist");if(!el)return;
  const filled=d=>Object.entries(d.nb).filter(([k,v])=>/^n_/.test(k)&&!/^n_kp/.test(k)&&v.trim()).length+(d.md?1:0)+(d.careers.length?1:0);
