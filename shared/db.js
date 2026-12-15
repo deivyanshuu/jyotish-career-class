@@ -155,7 +155,7 @@
       const s = p.split("/"), v = lget(p);
       if (v === undefined) return;
       if (s[0] === "students" && s[2] === "charts") out.push({ label: "Chart: " + (TABN[s[3]] || s[3]), go: () => db.doc(p).delete() });
-      else if (s[0] === "students" && s.length === 2) out.push({ label: "Workbook notes, ticks and career options", go: () => db.doc(p).delete() });
+      else if (s[0] === "students" && s.length === 2) out.push({ label: "Workbook notes, ticks, tags and career options (both workbooks)", go: () => db.doc(p).delete() });
       else if (COLN[s[0]] && v && v.e && typeof v.e === "object")
         Object.keys(v.e).filter(k => v.e[k]).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0) || a.localeCompare(b))
           .forEach(k => out.push({ label: COLN[s[0]] + " " + k + nameOf(s[0], k), go: () => db.doc(p).update({ e: { [k]: null } }) }));
