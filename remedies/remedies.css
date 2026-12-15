@@ -130,3 +130,9 @@ td.no{color:var(--bad);font-weight:600}
 @media (min-width:641px){ table.nomean td:nth-child(2){width:32%} table.nomean td.mtx{width:40%} }
 .nav{gap:0 var(--s4)}
 .verse,.nrow .nm{overflow-wrap:anywhere;min-width:0}
+
+.avb{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--rule)}
+.avb p{margin:0}
+.avb .label{margin-top:var(--s2)}
+.avb .avl .sep{color:var(--muted);margin:0 .5em;font-size:.9rem}
+.avb details p{margin-top:var(--s2)}

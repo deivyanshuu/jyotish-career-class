@@ -59,6 +59,12 @@ function mantras(dd,di,one){
  return f.map(x=>({...x,r:cap(plain(x.i))}));
 }
 const CHK=(col="vsn")=>TXT[col].chk();
+/* avatara guide: [n, primary, conf, secondary, conf, meaning, why1, src1, why2, src2, bhattar, work, fields, note] */
+const AVN={};(window.VSNAV||[]).forEach(r=>{AVN[r[0]]=r});
+const AVL=["Matsya","Kurma","Varaha","Narasimha","Vamana","Parashurama","Rama","Balarama","Krishna","Buddha","Kalki","Hamsa","Hayagriva","Nara-Narayana","Kapila","Dattatreya","Vyasa","Yajna","Rishabha","Prithu","Dhanvantari","Mohini","Padmanabha","Vatapatrashayi","Gajendra-varada"];
+const CONFN={A:"Shankara",B:"Bhattar",C:"Gloss or episode",D:"Interpretive"};
+const avG=av=>Object.keys(G).find(k=>G[k].av===av)||"";
+const avName=av=>{const g=avG(av);return g?`${esc(av)} ${gshort(g)}`:av==="Kalki"?`${esc(av)} <span class="muted small">Lagna</span>`:esc(av)};
 const chkLine=(r,col="vsn")=>{if(!r||!r[7])return "";const L={v:"Checked",c:"Corrected",g:"Checked by grammar",u:"Not settled"}[r[7]],I=r[7]==="c"?"✎":r[7]==="u"?"?":"✓";let k=CHK(col).key[r[7]]||"";if(k.toLowerCase().startsWith(L.toLowerCase()))k=k.slice(L.length).replace(/^[;:,.\s]*(here)?[;:,.\s]*/,"");k=k?k[0].toUpperCase()+k.slice(1):"";const t=(r[7]!=="v"&&r[8]?[r[8]]:[k,r[8]]).filter(Boolean).join(". ");return `<p class="chk chk-${r[7]}"><b>${I} ${L}</b>${t?" "+esc(t):""}</p>`};
 /* an ashtottara line "ॐ X नमः" gives the dative X */
 const dativeOf=(d,i)=>[String(d).replace(/^ॐ\s*/,"").replace(/\s*नमः\s*[।॥]*\s*$/,""),String(i).replace(/^oṃ\s*/,"").replace(/\s*namaḥ\s*[|]*\s*$/,"")];
@@ -155,12 +161,16 @@ function itemHead(col,key){
   return {no:`${T.title} · line ${x.no}`,title:`<span class="dev">${esc(x.dev)}</span>`,sub:x.iast,mean:x.eng}}
  const v=slBy(+key);return {no:`Saundarya Lahari · shloka ${key}`,title:`<span class="dev">${esc(slFirst(+key))}</span>`,sub:v?`${v.y.split(" — ")[0]} yantra · ${v.r}`:"",mean:(typeof MEAN!=="undefined"&&MEAN[+key])||""}
 }
+function avBlock(a){
+ return `<div class="avb"><p class="label">Avatara</p><p class="avl"><b>${avName(a[1])}</b> <span class="muted small">· ${CONFN[a[2]]}</span><span class="sep">and</span>${avName(a[3])} <span class="muted small">· ${CONFN[a[4]]}</span></p>
+ <p class="label">Work it moves toward</p><p class="avw">${esc(a[11])}</p>
+ <details><summary class="linkbtn">Why these avataras</summary><p><b>${esc(a[1])}.</b> ${esc(a[6])} <span class="muted small">${esc(a[7])}</span></p><p><b>${esc(a[3])}.</b> ${esc(a[8])} <span class="muted small">${esc(a[9])}</span></p><p class="small muted">${esc(a[10])}${a[13]?". "+esc(a[13]):""}</p></details></div>`}
 function openTag(col,key){
  const d=$("#dlg");const h=itemHead(col,key);DLG.open=true;DLG.col=col;DLG.key=key;
  const mine=TG[col][ME]?.[key]||{g:[],p:[],o:"",c:""};
  const canTag=DBSTATE==="on"&&ME&&!RO;
  const mlist=h.m?`<ul class="mantras">${h.m.map((f,i)=>`<li><span class="k">${esc(f.k)}</span><span class="dv">${esc(f.d)}</span><span class="ia">${esc(f.r)}</span></li>`).join("")}</ul>${h.n===50&&!h.col?`<p class="note">Popularly chanted as <span class="dev">ॐ नमो भगवते विश्वकर्माय</span> (Om Namo Bhagavate Vishvakarmaya). By grammar the form is विश्वकर्मणे, as above.</p>`:""}${h.row?chkLine(h.row,h.col):`<p class="small muted">Built from the name by rule, as an AI draft. Please confirm with the teacher before chanting.</p>`}`:"";
- d.innerHTML=`<div class="dh"><p class="label">${esc(h.no)}</p><h2>${h.title}</h2>${h.sub?`<p class="muted" style="margin:0">${esc(h.sub)}</p>`:""}${h.mean?`<p style="margin:var(--s2) 0 0">${esc(h.mean)}</p>`:""}${mlist?`<details style="margin-top:var(--s3)"><summary class="linkbtn">Mantra forms</summary>${mlist}</details>`:""}<button class="x" type="button" aria-label="Close">×</button></div>
+ d.innerHTML=`<div class="dh"><p class="label">${esc(h.no)}</p><h2>${h.title}</h2>${h.sub?`<p class="muted" style="margin:0">${esc(h.sub)}</p>`:""}${h.mean?`<p style="margin:var(--s2) 0 0">${esc(h.mean)}</p>`:""}${col==="vsn"&&AVN[h.n]?avBlock(AVN[h.n]):""}${mlist?`<details style="margin-top:var(--s3)"><summary class="linkbtn">Mantra forms</summary>${mlist}</details>`:""}<button class="x" type="button" aria-label="Close">×</button></div>
  <div class="db">
   ${canTag?`<form id="tform"><h3 style="margin-top:0">Your tags</h3>
    <p class="label">Graha energy</p><div class="gpicks">${GK.map(g=>`<button type="button" data-g="${g}" style="--h:${G[g].hue}" aria-pressed="${mine.g.includes(g)}"><span class="gl" aria-hidden="true">${G[g].gl}</span>${G[g].en}</button>`).join("")}</div>
@@ -227,7 +237,7 @@ const verseHTML=(d,i)=>`<p class="sk"><span class="dvn" lang="sa">${esc(d)}</spa
 
 /* ================================================= VIEWS */
 const VIEWS={};
-const NAV=[["home","Home"],["mks","MKS"],["debilitation","Debilitation"],null,["vsn","Vishnu"],["names","Vishnu names"],["lsn","Lalitha"],["lnames","Lalitha names"],["narayana","Narayana texts"],["sl","Saundarya Lahari"],null,["professions","By profession"],["skills","By skill"],["class","Class"]];
+const NAV=[["home","Home"],["mks","MKS"],["debilitation","Debilitation"],null,["vsn","Vishnu"],["names","Vishnu names"],["avatara","By avatara"],["lsn","Lalitha"],["lnames","Lalitha names"],["narayana","Narayana texts"],["sl","Saundarya Lahari"],null,["professions","By profession"],["skills","By skill"],["class","Class"]];
 
 VIEWS.home=()=>`
 <section class="hero"><div><p class="label">Dasamsa · Avatara · Mahavidya</p><h1>D10 <em>Remedies</em></h1>
@@ -243,8 +253,8 @@ ${sec("Why motivation first","",`<p class="callout">“In my opinion, motivation
 ${sec("Avatar and Mahavidya of each graha","From the class slide on the Dasa Avatara and the Mahavidyas in the D10.",`
  <p>Each graha in the D10 has a Mahavidya side (higher knowledge) and an Avatara side (right inspiration). A well-placed graha gives both. So ask two things. Does the person have the skill for the work? Are they using it for the right purpose?</p>
  <div class="table"><table class="cards"><thead><tr><th>Graha</th><th>Avatar · motivation</th><th>Mahavidya · skill</th><th>MKS house</th><th>Debilitated at</th></tr></thead><tbody>
- ${GK.map(id=>{const g=G[id];return `<tr><td data-l="Graha"><a href="#names/${id}">${gmark(id)}</a></td><td data-l="Avatar">${g.av}</td><td data-l="Mahavidya">${g.mv}</td><td data-l="MKS">${ord(g.mks)}${g.d10!==g.mks?` · ${ord(g.d10)} in the D10`:""}</td><td data-l="Debilitated">${g.deb||"—"}</td></tr>`}).join("")}
- <tr><td data-l="Graha"><b>Lagna</b></td><td data-l="Avatar">Kalki</td><td data-l="Mahavidya">Bhairavi</td><td></td><td></td></tr></tbody></table></div>`)}
+ ${GK.map(id=>{const g=G[id];return `<tr><td data-l="Graha"><a href="#names/${id}">${gmark(id)}</a></td><td data-l="Avatar"><a href="#avatara/${id}">${g.av}</a></td><td data-l="Mahavidya">${g.mv}</td><td data-l="MKS">${ord(g.mks)}${g.d10!==g.mks?` · ${ord(g.d10)} in the D10`:""}</td><td data-l="Debilitated">${g.deb||"—"}</td></tr>`}).join("")}
+ <tr><td data-l="Graha"><b>Lagna</b></td><td data-l="Avatar"><a href="#avatara/Kalki">Kalki</a></td><td data-l="Mahavidya">Bhairavi</td><td></td><td></td></tr></tbody></table></div>`)}
 ${sec("How the class fills this in","Nothing here is pre-tagged.",`
  <ol class="steps"><li>Open the <a href="#vsn">Vishnu Sahasranama</a>, the <a href="#lsn">Lalitha Sahasranama</a> or the <a href="#sl">Saundarya Lahari</a> and tap any name or shloka.</li><li>Pick the graha energy you feel in it, the professions or activities it would motivate or give skill for, and add a comment.</li><li>Save. Your tags stay in this browser until you press Display to my classmates. Then everyone sees them, and the tables <a href="#professions">by profession</a> and <a href="#skills">by skill</a> build themselves.</li></ol>
  <p class="note" id="classcount">${classLine()}</p>
@@ -381,6 +391,29 @@ function paintNames(){
  $("#ncount").textContent=`${rows.length} of 1000`;
  tb.innerHTML=rows.slice(0,NF.lim).map(r=>{const m=mantras(r[3],r[4],lal)[0];const mk=r[7]==="c"?" ✎":r[7]==="u"?" ?":" ✓";return `<tr><td class="num" data-l="No.">${r[0]}</td><td data-l="Name"><span class="dev" lang="sa">${esc(r[1])}</span><br><i class="muted">${esc(r[2])}</i></td>${lal?"":`<td data-l="Meaning">${esc(r[5])}</td>`}<td class="mtx" data-l="Mantra"><span class="dv">${esc(m.d)}<span class="chkm chk-${r[7]}" title="${esc(CHK(col).key[r[7]]||"")}">${mk}</span></span><span class="ia">${esc(m.r)}</span>${lal&&r[8]?`<span class="small muted">${esc(r[8])}</span>`:""}</td><td data-l="Tags"><div class="tsum">${tagSummary(col,String(r[0]))}</div><button class="linkbtn small" type="button" data-tag="${col}:${r[0]}">${tagsFor(col,String(r[0])).some(t=>t.uid===ME)?"Edit my tags":"Tag this name"}</button></td></tr>`}).join("")||`<tr><td colspan="${lal?4:5}" class="empty">${NF.g||NF.p||NF.only?"No names have these tags yet. Tag a name and it will show here.":"No name matches."}</td></tr>`;
  const more=$("#nmore");more.hidden=rows.length<=NF.lim;more.textContent=`Show more (${rows.length-NF.lim} left)`;more.onclick=()=>{NF.lim+=300;paintNames()};
+}
+
+/* ---------- names by avatara ---------- */
+const AF={av:"",s:"p"};
+VIEWS.avatara=arg=>{
+ if(arg)AF.av=G[arg]?G[arg].av:AVL.includes(arg)?arg:AF.av;
+ if(!AF.av)AF.av="Rama";
+ setTimeout(()=>{const f=$("#af");if(!f)return;f.onchange=()=>{AF.av=$("#aav").value;AF.s=$("#as").value;paintAv()};paintAv()},0);
+ return `${ph("Motivation","Vishnu names by avatara","Each of the thousand names linked to a primary and a second avatara, with the work its chanting can move a person toward. Pick the avatar of the graha you are working with.")}
+ <form class="filters" id="af" onsubmit="return false"><label><span class="label">Avatara</span><select id="aav">${AVL.map(a=>{const g=avG(a);return `<option value="${a}"${AF.av===a?" selected":""}>${a}${g?" · "+G[g].en:a==="Kalki"?" · Lagna":""}</option>`}).join("")}</select></label>
+ <label><span class="label">Show</span><select id="as"><option value="p"${AF.s==="p"?" selected":""}>Primary link</option><option value="ps"${AF.s==="ps"?" selected":""}>Primary or second link</option><option value="t"${AF.s==="t"?" selected":""}>Primary from Shankara or Bhattar</option></select></label><span class="count" id="acount"></span></form>
+ <p class="small muted">The link’s source: Shankara is his own commentary; Bhattar is Parashara Bhattar’s section on that avatara; gloss or episode is a later gloss, a Purana story or the name itself; interpretive is drawn from the meaning, with no commentary behind it. Strongest first. Tap a name for the reasons and sources.</p>
+ <div class="table"><table class="cards"><thead class="sticky"><tr><th>No.</th><th>Name</th><th>Avatara</th><th>Work it moves toward</th></tr></thead><tbody id="at"></tbody></table></div>
+ <p class="small muted" style="margin-top:var(--s4)">The links and the work lines are an AI-assisted study (Claude) from Shankara’s commentary in R. Ananthakrishna Sastry’s translation and Parashara Bhattar’s Bhagavad Guna Darpana. Please check with the teacher. Method and sources: <a href="https://github.com/deivyanshuu/jyotish-career-class/blob/main/remedies/vsn-avatara/METHOD.md">method note</a>.</p>`;
+};
+function paintAv(){
+ const tb=$("#at");if(!tb)return;const av=AF.av,R=[];
+ NAMES.forEach(r=>{const a=AVN[r[0]];if(!a)return;
+  if(a[1]===av&&(AF.s!=="t"||a[2]==="A"||a[2]==="B"))R.push([a[2],0,r,a]);
+  else if(AF.s==="ps"&&a[3]===av)R.push([a[4],1,r,a])});
+ R.sort((x,y)=>x[1]-y[1]||x[0].localeCompare(y[0])||x[2][0]-y[2][0]);
+ $("#acount").textContent=`${R.length} ${R.length===1?"name":"names"}`;
+ tb.innerHTML=R.map(([c,sec,r,a])=>`<tr><td class="num" data-l="No.">${r[0]}</td><td data-l="Name"><button class="linkbtn" type="button" data-tag="vsn:${r[0]}"><span class="dev" lang="sa">${esc(r[1])}</span></button><br><i class="muted">${esc(r[2])}</i></td><td data-l="Avatara">${sec?"Second":"Primary"} <span class="muted small">· ${CONFN[c]}</span>${sec?`<br><span class="muted small">Primary: ${esc(a[1])}</span>`:""}</td><td data-l="Work">${esc(a[11])}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No name has this link.</td></tr>`;
 }
 
 /* ---------- other Narayana texts ---------- */
