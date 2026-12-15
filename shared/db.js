@@ -228,6 +228,7 @@
     f.querySelector(".nb-x").onclick = () => f.remove();
     document.body.appendChild(f); f.n.focus(); f.n.select();
   }
+  window.__entryName = id => typeof id === "string" && isMine(id) ? entryName(id) : "";
   const viewing = () => { const h = decodeURIComponent(location.hash.slice(1)); if (!h.startsWith("student/")) return null; const u = h.slice(8); return /^[A-Za-z0-9_-]{1,128}$/.test(u) && !isMine(u) ? u : null };
   async function copyOf(uid) {
     const [s, p, q] = await Promise.all([FS.doc("students/" + uid).get(), FS.doc("people/" + uid).get(), FS.collection("students/" + uid + "/charts").get()]);

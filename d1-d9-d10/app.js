@@ -37,8 +37,9 @@ const canEdit=()=>DBON&&!RO&&!!ME&&LOADED;
 const view=()=>{const h=decodeURIComponent(location.hash.slice(1));return h.startsWith("student/")?"student":h==="class"?"class":"me"};
 const viewUid=()=>{const v=view();if(v==="me")return ME;if(v==="student"){const u=decodeURIComponent(location.hash.slice(1)).slice(8);return /^[A-Za-z0-9_-]{1,128}$/.test(u)?u:null}return null};
 const editable=()=>view()==="me"&&canEdit();
-const nameOf=u=>u===ME?"You":(PNAME[u]||PEOPLE[u]||"A classmate");
-const possess=u=>u===ME?"Your":(PNAME[u]||PEOPLE[u]?`${PNAME[u]||PEOPLE[u]}’s`:"A classmate’s");
+const myEntry=u=>(window.__entryName&&window.__entryName(u))||"";
+const nameOf=u=>u===ME?"You":(PNAME[u]||PEOPLE[u]||myEntry(u)||"A classmate");
+const possess=u=>u===ME?"Your":(PNAME[u]||PEOPLE[u]||myEntry(u)?`${PNAME[u]||PEOPLE[u]||myEntry(u)}’s`:"A classmate’s");
 const data=()=>(STUDENTS[viewUid()]||clean(null)).nb;
 
 /* ================================================= SAVING */

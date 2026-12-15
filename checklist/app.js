@@ -194,8 +194,9 @@ function clean(d){
  if(typeof d.t==="number")o.t=d.t;
  return o;
 }
-const nameOf=u=>u===ME?"You":(PNAME[u]||PEOPLE[u]||"A classmate");
-const possess=u=>u===ME?"Your":(PNAME[u]||PEOPLE[u]?`${PNAME[u]||PEOPLE[u]}’s`:"A classmate’s");
+const myEntry=u=>(window.__entryName&&window.__entryName(u))||"";
+const nameOf=u=>u===ME?"You":(PNAME[u]||PEOPLE[u]||myEntry(u)||"A classmate");
+const possess=u=>u===ME?"Your":(PNAME[u]||PEOPLE[u]||myEntry(u)?`${PNAME[u]||PEOPLE[u]||myEntry(u)}’s`:"A classmate’s");
 const canEdit=()=>DBON&&!RO&&!!ME;
 
 /* ================================================= SAVING: one write at a time per document */
