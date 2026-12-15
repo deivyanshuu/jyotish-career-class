@@ -21,7 +21,7 @@ const D1=[
   B("a2b","7th house: business considerations",[
    "7th lord: business and clients",
    "Salary or fees: 6L in the 10th points to a job, the 7L to independent work (slides 19–21)"],
-   {go:{to:"b-c2_7",t:"D10 7th bhava: job or business"}}),
+   {go:{to:"s-z1",t:"Business section"}}),
   B("a2c","11th: gains",[],{note:"Each lord, plus grahas in and influencing its bhava"})]),
  S("a3","3","Karaka considerations","",[B("a3",null,[
   "10th karaka: how you experience the work",
@@ -149,6 +149,10 @@ const D10=[
    "Exalted or debilitated grahas: wealth. In a kendra, money for sure. A debilitated benefic also gives stress. In the 8th: money after retirement",
    "D1 2nd and 11th lords in D10: income and gains",
    "Venus is the better karaka for finances in D10"]),
+  B("c3j","Digbala grahas in D10",[
+   "D10 10th lord with digbala: success in leadership roles",
+   "If exalted: unstoppable rise",
+   "If in the 7th or 11th: business through network"]),
   B("c3f","Fame",["Find the graha that dominates your work (for an astrologer, all Vedangas: Jupiter)","The rashi it occupies in D10 is what to write and talk about, e.g. Jupiter in Libra: relationships; Leo: children, power, raja yoga","Its bhava is what to do for fame: in the 5th give predictions, in the 3rd write books","Rise of fame: A10 lord powerful, strong 11th, AmK joins the 10th lord, exalted grahas in the 10th","The purpose shown by AK in D9 should be supported by D10 placements"]),
   B("c3g","Rajya pada (A10) and authority",["Grahas in the A10 and the 10th from A10 in D10 show the extent of authority and public influence. The A10 lord must be strong for authority","AmK in the 10th from AK: great power","AK exalted, AmK strong and D1 10th lord exalted: huge political success","Rahu closely connected to AmK: political rise through manipulation or conspiracies"]),
   B("c3h","Fall from high positions",["Saturn in the D1 10th: great rise, then fall","Ketu in the D10 10th: a major indicator of fall from height","Key lords debilitated in D10 (especially the D1 10th lord): good positions, but misses the very top or loses at the peak"]),
@@ -173,11 +177,42 @@ const D10=[
   B("c4_ke","Ketu",[],{tags:["dik","lord","dig"],amsha:1})],{dik:true}),
  S("c5","5","Subtle tips","Slide 70",[B("c5",null,["Business: Mercury must breathe; Saturn should not suffocate","Government: Sun and Jupiter elevate; Saturn sustains","Finance: Mercury counts; Jupiter multiplies; Venus attracts","Medicine: Mars cuts; Moon heals; Ketu diagnoses","Law: Jupiter knows law; Saturn enforces it","Technology: Mars builds; Mercury codes; Rahu disrupts","Arts: Venus beautifies; Moon expresses; Rahu broadcasts","Spirituality: Ketu empties; Jupiter enlightens; Mercury interprets"])])];
 
+const BZ=[
+ S("z1","1","D1: 7th house","",[
+  B("z1a","6th versus 7th house strength"),
+  B("z1b","6th versus 7th house connection with the 10th"),
+  B("z1c","Ashtakavarga score of the 6th versus the 7th"),
+  B("z1d","2nd and 11th houses"),
+  B("z1e","Mercury dignity (combust, debilitation, strength, affliction)"),
+  B("z1f","Saturn's influence on the 10th",["Leads to a job"]),
+  B("z1g","Desire for autonomy",[
+   "Rahu in 3, 10 or 11: craves autonomy, hates subordination",
+   "Rahu + Mars: not fit for subordination; risk takers, disruptive"]),
+  B("z1h","Darakaraka",[
+   "DK afflicted: don't recommend partnership; solo business is better",
+   "DK weak: money doesn't motivate the native"]),
+  B("z1i","Salary or fees (slides 19–21)",[
+   "6L in the 10th: start with a job that puts assigned service duties in front of the person",
+   "For independent work, read the 7L: its condition, the 11th for gains and the D10 7th for work coming directly from clients. Read the 7L and its dasha before dating a move to consulting",
+   "Same field, different work: name the task first, then say which lord carries it into the profession (e.g. caterer: 10L in the 2nd, with the 7th for customers and the 11th for orders; food reviewer: 3L in the 10th for travel, recording, publishing)",
+   "Saturn aspecting the 10th, or the 6th lord related: start from a modest job (class note)",
+   "Ask the person their preferences when choosing among options (class note)"])]),
+ S("z2","2","D10: 7th house","",[
+  B("z2l",null,[],{go:{to:"b-c2_7",t:"D10 7th bhava"},nobox:true}),
+  B("z2a","Mercury: dignity, MKS, rashi",[
+   "Mercury should not be MKS in any way (from AK, AL of D10 or D10 Lagna)"],
+   {go:{to:"s-c1",t:"D10 Placements and dignity",up:true}}),
+  B("z2b","Timing: Mahadashas and Antardashas",[
+   "MD and AD lords connected with the 7th, 10th and 11th in D10: business activates",
+   "Dasha of the 7th or 11th lord running: timing is ripe",
+   "Dashas of grahas aspecting the 7th lead to business; dasha over, business over"])])];
+
 const PARTS=[
  {id:"d1",t:"D1",s:"Overall life",secs:D1},
  {id:"d9",t:"D9",s:"Qualifications, Skill, and Destiny",secs:D9},
  {id:"d10",t:"D10",s:"Microscope to workplace and Karma",secs:D10,
-  head:"D1 shows the promise. D10 shows how the person carries it out, the responsibilities they take on and the karma phala."}];
+  head:"D1 shows the promise. D10 shows how the person carries it out, the responsibilities they take on and the karma phala."},
+ {id:"bz",t:"Business",s:"Job or business",secs:BZ}];
 
 const SUTRAS=[
  {dv:"दशांशे दशमीं वृत्तिं विद्यात् कर्मफलसाधने।",ia:"daśāṁśe daśamīṁ vṛttiṁ vidyāt karma-phala-sādhane",src:"BPHS 6.14–15",en:"In the Daśāṁśa, know the 10th-house matters: profession, career activity, and karma phala."},
