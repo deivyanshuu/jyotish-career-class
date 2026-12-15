@@ -14,3 +14,6 @@ td .nm .dev{font-size:1.08rem}
 .srcs dt{font-weight:600;margin-top:var(--s4)}
 .srcs dd{margin:var(--s1) 0 0;max-width:var(--measure)}
 .body>p{max-width:var(--measure)}
+/* one rule between the page head and the filters, not two */
+.ph+.filters{border-top:0;padding-top:0}
+.ph:has(+.filters){margin-bottom:var(--s5)}
