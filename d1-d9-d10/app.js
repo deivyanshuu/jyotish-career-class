@@ -9,20 +9,27 @@ const {PARTS,SUTRAS,TAGS,KP,DIK}=window.WB;
 const KEY=/^[a-z]_[a-z0-9_-]{1,40}$/;
 const PEN='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M11 2.6l2.4 2.4-7.9 7.9-3 .6.6-3z"/><path d="M9.6 4l2.4 2.4"/></svg>';
 
-/* every tag by set, for labels */
-const TAGL={},TAGK={};for(const set in TAGS){TAGL[set]={};TAGK[set]={};TAGS[set].forEach(([,kind,list])=>list.forEach(([id,l])=>{TAGL[set][id]=l;TAGK[set][id]=kind}))}
-const parseTags=v=>String(v||"").split("|").map(s=>s.trim()).filter(Boolean);
-const tagLabel=(set,t)=>t.startsWith("c:")?t.slice(2):(TAGL[set]&&TAGL[set][t])||"";
-const tagKind=(set,t)=>(!t.startsWith("c:")&&TAGK[set]&&TAGK[set][t])||"o";
-const canon=(set,v)=>{const l=v.toLowerCase();for(const id in TAGL[set])if(TAGL[set][id].toLowerCase()===l)return id;return "c:"+v};
-const chip=(set,t,x)=>`<span class="tg tg-${tagKind(set,t)}">${esc(tagLabel(set,t))}${x?`<button type="button" class="tx" data-rm="${esc(t)}" aria-label="Remove ${esc(tagLabel(set,t))}">×</button>`:""}</span>`;
+/* every tag, for labels: [id, label, short label, colour] */
+const TAGL={},TAGK={},TAGC={},TAGS2={};for(const set in TAGS)TAGS[set].forEach(([,kind,list])=>list.forEach(([id,l,sh,c])=>{TAGL[id]=l;TAGK[id]=kind;if(c)TAGC[id]=c;if(sh)TAGS2[id]=sh}));
+const parseTags=v=>String(v||"").split("|").map(s=>s.trim()).filter(t=>t.startsWith("c:")?t.length>2:!!TAGL[t]);
+const tagLabel=t=>t.startsWith("c:")?t.slice(2):TAGL[t]||"";
+const tagKind=t=>(!t.startsWith("c:")&&TAGK[t])||"o";
+const tagStyle=t=>TAGC[t]?` style="--c:${TAGC[t]}"`:"";
+const canon=v=>{const l=v.toLowerCase();for(const id in TAGL)if(TAGL[id].toLowerCase()===l)return id;return "c:"+v};
+const chip=(t,x)=>`<span class="tg tg-${tagKind(t)}"${tagStyle(t)}>${esc(tagLabel(t))}${x?`<button type="button" class="tx" data-rm="${esc(t)}" aria-label="Remove ${esc(tagLabel(t))}">×</button>`:""}</span>`;
 
 /* ================================================= STATE */
 let db=null,user=null,ME=null,RO=false,DBON=false,LOADED=false,NOTE="";
 let STUDENTS={};const PEOPLE={},PNAME={};
 const DIRTY=new Set();let SAVE="";
+const CID=/^[a-z0-9]{1,12}$/;
+const newCid=()=>Math.random().toString(36).slice(2,9)||"x"+Date.now().toString(36).slice(-6);
+let CAREERS=[{i:newCid(),n:""}],CDIRTY=false;
 
-function clean(d){const o={nb:{},md:null,t:0};if(!d||typeof d!=="object")return o;
+function clean(d){const o={nb:{},careers:[],md:null,t:0};if(!d||typeof d!=="object")return o;
+ if(Array.isArray(d.careers)){const seen=new Set();d.careers.slice(0,24).forEach((x,j)=>{let c=null;
+   if(typeof x==="string")c={i:"l"+j,n:x};else if(x&&typeof x==="object"&&typeof x.n==="string"&&typeof x.i==="string"&&CID.test(x.i))c={i:x.i,n:x.n};
+   if(c&&c.n.trim()&&!seen.has(c.i)&&o.careers.length<20){seen.add(c.i);o.careers.push({i:c.i,n:c.n.slice(0,120)})}})}
  if(d.md&&typeof d.md==="object"&&DY[d.md.g])o.md={g:d.md.g,d:typeof d.md.d==="string"?d.md.d.slice(0,10):"",w:d.md.w==="end"?"end":"start"};
  if(d.nb&&typeof d.nb==="object")for(const k in d.nb){if(KEY.test(k)&&typeof d.nb[k]==="string")o.nb[k]=d.nb[k].slice(0,12000)}
  if(typeof d.t==="number")o.t=d.t;return o}
@@ -43,15 +50,17 @@ function writeMine(nb){return writeDoc(nb?{nb}:{})}
 function writeDoc(patch){
  const path="students/"+ME;inflight++;paintSave("Saving…");
  return enqueue(path,async()=>{const ref=db.doc(path);const s=await ref.get();const v={...patch,t:Date.now()};if(patch.nb){const prev=(s.exists&&s.data()&&s.data().nb)||{};v.nb={...prev,...patch.nb}}if(s.exists)await ref.update(v);else await ref.set(v)})
-  .then(()=>{inflight--;const m=STUDENTS[ME]||(STUDENTS[ME]=clean(null));if(patch.nb)Object.assign(m.nb,patch.nb);if(patch.md)m.md={...patch.md};if(!inflight)paintSave(DIRTY.size||MDDIRTY?"Saving…":"Saved")},
+  .then(()=>{inflight--;const m=STUDENTS[ME]||(STUDENTS[ME]=clean(null));if(patch.nb)Object.assign(m.nb,patch.nb);if(patch.md)m.md={...patch.md};if(patch.careers)m.careers=patch.careers.map(c=>({...c}));if(!inflight)paintSave(DIRTY.size||MDDIRTY||CDIRTY?"Saving…":"Saved")},
    e=>{inflight--;if(e&&e.code==="invalid_argument"){RO=true;paintBanner()}paintSave("Couldn’t save. Your text is still here; keep the page open and try again.",true);throw e});
 }
-const val=k=>{const el=$(`[data-k="${k}"]`);if(!el)return null;if(el.dataset.tags!==undefined)return el.dataset.v||"";return el.value.slice(0,12000)};
+const val=k=>{const el=$(`[data-k="${k}"]`);if(!el)return null;if(el.classList.contains("chips"))return el.dataset.v||"";return el.value.slice(0,12000)};
+let carTimer=null;
+function queueCareers(){CDIRTY=true;paintSave("Saving…");clearTimeout(carTimer);carTimer=setTimeout(()=>{if(!canEdit())return;CDIRTY=false;writeDoc({careers:CAREERS.filter(c=>c.n.trim()).map(c=>({i:c.i,n:c.n.trim().slice(0,120)})).slice(0,20)}).catch(()=>{CDIRTY=true})},900)}
 let timer=null;
 function queue(k,now){DIRTY.add(k);paintSave("Saving…");clearTimeout(timer);timer=setTimeout(flush,now?0:900)}
 function flush(){if(!canEdit()||!DIRTY.size)return;const nb={};const keys=[...DIRTY];DIRTY.clear();
  keys.forEach(k=>{const v=val(k);if(v!==null)nb[k]=v});writeMine(nb).catch(()=>keys.forEach(k=>DIRTY.add(k)))}
-addEventListener("beforeunload",e=>{if(DIRTY.size||MDDIRTY||inflight){flush();e.preventDefault();e.returnValue=""}});
+addEventListener("beforeunload",e=>{if(DIRTY.size||MDDIRTY||CDIRTY||inflight){flush();e.preventDefault();e.returnValue=""}});
 
 /* ================================================= CHARTS AND DASHA
    The left side of the Career Workbook, unchanged: the same screenshots (students/<id>/charts/<tab>)
@@ -171,6 +180,9 @@ function bindDasha(){
  const sync=()=>{MD={g:g.value,d:d.value,w:w.value};paintDasha();queueMD()};
  [g,d,w].forEach(x=>x.addEventListener("change",sync));d.addEventListener("input",()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d.value))sync()});
 }
+function adoptMine(){const m=STUDENTS[ME]||clean(null);
+ if(!CDIRTY&&!(document.activeElement&&document.activeElement.closest(".careers")))CAREERS=m.careers.length?m.careers.map(c=>({...c})):[{i:newCid(),n:""}];
+ adoptMD()}
 function adoptMD(){const m=STUDENTS[ME];if(!m||!m.md||MDDIRTY||(document.activeElement&&document.activeElement.closest(".mdform")))return;MD={...m.md}}
 function paintDasha(){
  const uid=viewUid();const own=uid===ME&&view()==="me";
@@ -195,23 +207,24 @@ document.addEventListener("paste",e=>{
 });
 
 /* ================================================= RENDER */
-function box(k,ed,ph,rows){return ed?`<textarea class="xn" data-k="${k}" rows="${rows||5}" maxlength="12000" aria-label="${esc(ph)}" placeholder="${esc(ph)}"></textarea>`:`<p class="rov xn-ro" data-k="${k}"></p>`}
+function box(k,ed,ph,rows){return ed?`<textarea class="xn" data-k="${k}" rows="${rows||1}" maxlength="12000" aria-label="${esc(ph)}" placeholder="${esc(ph)}"></textarea>`:`<p class="rov xn-ro" data-k="${k}"></p>`}
 function line(l,id,ed){
  const x=typeof l==="string"?l:l.x;const pk="p_"+id;
  return `<li class="xl"${l.a?` id="${l.a}"`:""}><div class="xlr"><span class="xt">${esc(x)}</span>${ed?`<button type="button" class="xpen" data-pen="${pk}" aria-label="Write a note on this line" aria-expanded="false">${PEN}</button>`:""}</div>${ed?`<textarea class="xln" data-k="${pk}" rows="1" maxlength="12000" aria-label="Your note on this line" placeholder="Your note on this line" hidden></textarea>`:`<p class="rov xln-ro" data-k="${pk}"></p>`}</li>`;
 }
 const go=g=>g?` <a class="xgoto" href="#${g.to}" data-go="${g.to}">${esc(g.t)} ${g.up?"↑":"↓"}</a>`:"";
-function tagsHTML(b,ed){
+function pickerHTML(b){
  const k="t_"+b.id;
- return `<div class="tagrow"><div class="tags chips" data-k="${k}" data-tags="${b.tags}" data-v=""></div></div>
- ${ed?`<div class="cmp picker" id="pk-${b.id}" data-for="${k}">${TAGS[b.tags].map(([g,kind,list])=>`<div class="grp"><span>${esc(g)}</span>${list.map(([id,l,short])=>`<button type="button" class="pk tg tg-${kind}" data-t="${id}" aria-pressed="false" title="${esc(l)}">${esc(short||l)}</button>`).join("")}</div>`).join("")}
-  <div class="cmp-b"><div class="tags sel"></div><input class="ti" type="text" maxlength="40" placeholder="Your own tag, then Enter" aria-label="Your own tag"></div></div>`:""}`;
+ return `<div class="cmp picker" data-for="${k}"><div class="cmp-l">Tags · pick any combination</div>${b.tags.map(set=>TAGS[set].map(([g,kind,list])=>`<div class="grp"><span>${esc(g)}</span>${list.map(([id,l,sh])=>`<button type="button" class="pk tg tg-${kind}" data-t="${id}"${tagStyle(id)} aria-pressed="false"${sh?` title="${esc(l)}"`:""}>${esc(sh||l)}</button>`).join("")}</div>`).join("")).join("")}
+  <input class="ti" type="text" maxlength="40" placeholder="Something else? Type your own tag and press Enter" aria-label="Your own tag"></div>`;
 }
+function amshaHTML(b,ed){const k="a_"+b.id;
+ return ed?`<label class="amsha"><span>Amsha ruler</span><input type="text" data-k="${k}" maxlength="60" aria-label="${esc(b.h)}: Amsha ruler"></label>`:`<p class="amsha"><span>Amsha ruler</span> <span class="amro" data-k="${k}"></span></p>`}
 function blockHTML(b,ed,first){
- const head=b.h?`<h4 class="xh">${esc(b.h)}${b.note?` <span class="xnote">(${esc(b.note)})</span>`:""}${go(b.go)}</h4>${b.sub?`<p class="xsub">${esc(b.sub)}</p>`:""}`:(b.go?`<p class="xsub">${go(b.go)}</p>`:"");
+ const head=b.h?`<h4 class="xh">${esc(b.h)}${b.note?` <span class="xnote">(${esc(b.note)})</span>`:""}${go(b.go)}${b.tags?` <span class="tags chips" data-k="t_${b.id}" data-v=""></span>`:""}</h4>${b.sub?`<p class="xsub">${esc(b.sub)}</p>`:""}`:(b.go?`<p class="xsub">${go(b.go)}</p>`:"");
  const lines=b.l.length?`<ol class="xlist">${b.l.map((l,i)=>line(l,b.id+"_"+i,ed)).join("")}</ol>`:"";
- const big=b.big?`<div class="bigs">${b.big.map(([id,h,s])=>`<div class="big" id="b-${id}"><h5 class="xh5">${esc(h)}</h5><p class="xsub">${esc(s)}</p>${box("n_"+id,ed,"Your notes",4)}</div>`).join("")}</div>`:"";
- return `<div class="xb${b.tags?" ent":""}${b.big?" hasbig":""}" id="b-${b.id}">${head}${b.tags?tagsHTML(b,ed):""}${lines}${big}${box("n_"+b.id,ed,b.big?"Overall notes on this bhava":"Your notes")}</div>`;
+ const big=b.big?`<div class="bigs">${b.big.map(([id,h,s])=>`<div class="big" id="b-${id}"><h5 class="xh5">${esc(h)}</h5><p class="xsub">${esc(s)}</p>${box("n_"+id,ed,"Your notes")}</div>`).join("")}</div>`:"";
+ return `<div class="xb${b.tags?" ent":""}${b.big?" hasbig":""}" id="b-${b.id}">${head}${b.amsha?amshaHTML(b,ed):""}${b.tags&&ed?pickerHTML(b):""}${lines}${big}${box("n_"+b.id,ed,b.big?"Overall notes on this bhava":"Your notes")}</div>`;
 }
 function kpHTML(ed){
  return `<details class="xfold kp"><summary><span class="xsum">Open the KP indicators</span></summary><ol class="kplist">${KP.map(([p,h],i)=>{const r="r_kp"+i,n="n_kp"+i;
@@ -237,31 +250,69 @@ function renderBook(uid,ed){
   ${own?"":`<p class="lede">Read-only. Their screenshots are on the left and their notes on the right.</p>`}</div>
   <div class="wb"><div class="left">${viewer()}${dashaHTML(me)}</div>
   <section class="notes" aria-label="Notes"><p class="banner" id="banner"></p>
-  <div class="pin"><div class="pinrow"><select id="jump" aria-label="Go to a section"><option value="">Go to a section</option>${jumpOpts()}</select><span class="sp"></span><span class="small muted" id="savestate" role="status" aria-live="polite"></span></div></div>
+  <div class="pin"><div class="pinrow"><select id="jump" aria-label="Go to a section"><option value="">Go to a section</option>${jumpOpts()}</select><span class="optstrip"><span id="pnames"></span></span><button class="linkish" type="button" id="opedit" aria-expanded="false" aria-controls="opedbox">${ed?"Edit":"Options"}</button><span class="small muted" id="savestate" role="status" aria-live="polite"></span></div>
+  <div class="opedbox" id="opedbox" role="dialog" aria-label="Career options" hidden><p class="ophd"><b>Career options</b><button class="tbtn" type="button" id="opdone">Done</button></p>${ed?`<ol class="careers" id="careers"></ol><button class="tbtn" type="button" id="addcar">Add an option</button>`:`<ol class="careers ro" id="careers"></ol>`}</div></div>
   <div class="parts">${PARTS.map(p=>partHTML(p,ed)).join("")}</div></section></div>`;
- if(me)adoptMD();
+ if(me)adoptMine();
  paintTabs();paintStage();paintDasha();if(me)bindDasha();
- fill(true);paintBanner();paintSave(SAVE);bind(ed);
+ fill(true);paintBanner();paintSave(SAVE);paintCareers(true);paintOpts();bind(ed);bindPin();
 }
 function renderClass(){
- M.innerHTML=`<div class="ph"><p class="label">Everyone</p><h1>Classmates</h1><p class="lede">Open a workbook to read it.</p></div><p class="banner" id="banner"></p><div class="slist" id="slist"></div>`;
+ M.innerHTML=`<div class="ph"><p class="label">Everyone</p><h1>Classmates</h1><p class="lede">Every workbook on this page. Open one to read it alongside your own.</p><div class="vak"><p class="vak-dev" lang="sa">सत्यं ब्रूयात् प्रियं ब्रूयात् न ब्रूयात् सत्यमप्रियम्।<br>प्रियं च नानृतं ब्रूयात् एष धर्मः सनातनः॥</p><p class="vak-en">Speak the truth, speak it pleasantly; do not speak an unpleasant truth, nor a pleasant untruth. This is the eternal dharma. <span class="muted">Manusmriti 4.138</span></p><p class="vak-en">As students of Jyotisha we have vak siddhi. When you read a classmate’s chart, say only what is kind and helpful.</p></div></div>
+  <p class="banner" id="banner"></p>
+  <section class="sec"><header><h2>Workbooks</h2></header><div class="body"><div class="slist" id="slist"></div></div></section>
+  <section class="sec"><header><h2>Your name</h2><p>Shown beside your workbook once you display it to your classmates.</p></header><div class="body">
+   <form class="form" id="nameform"><label><span class="label">Display name</span><input type="text" id="myname" maxlength="60"></label><button class="btn" type="submit">Save</button><span class="small muted" id="namemsg" role="status"></span></form></div></section>
+  <section class="sec"><header><h2>Access</h2></header><div class="body"><p>Your workbook saves only in this browser until you press Display to my classmates at the top of the page. Then everyone with the link can read it, but only you can change it. Press the button again to take it down; your copy stays in this browser.</p></div></section>`;
+ const nm=$("#myname");nm.value=ME&&PEOPLE[ME]||"";nm.disabled=!canEdit();$("#nameform button").disabled=!canEdit();
+ $("#nameform").onsubmit=async e=>{e.preventDefault();if(!canEdit())return;const v=nm.value.trim().slice(0,60);const msg=$("#namemsg");msg.textContent="Saving…";
+  try{await enqueue("people/"+ME,()=>db.doc("people/"+ME).set({n:v}));if(v)PEOPLE[ME]=v;else delete PEOPLE[ME];msg.textContent="Saved."}catch(err){msg.textContent="Couldn’t save. Try again."}};
  paintClass();paintBanner();
 }
+const ALLK=PARTS.reduce((n,p)=>n+p.secs.reduce((m,s)=>m+s.b.reduce((q,b)=>q+1+(b.big?b.big.length:0),0),0),0)+2;
 function paintClass(){
  const el=$("#slist");if(!el)return;
- const filled=d=>Object.entries(d.nb).filter(([k,v])=>/^[ntpr]_/.test(k)&&v.trim()).length;
- const ids=Object.keys(STUDENTS).filter(u=>u===ME||filled(STUDENTS[u])).sort((a,b)=>a===ME?-1:b===ME?1:(STUDENTS[b].t||0)-(STUDENTS[a].t||0));
+ const filled=d=>Object.entries(d.nb).filter(([k,v])=>/^n_/.test(k)&&!/^n_kp/.test(k)&&v.trim()).length+(d.md?1:0)+(d.careers.length?1:0);
+ const any=d=>Object.values(d.nb).some(v=>v.trim())||d.careers.length;
+ const ids=Object.keys(STUDENTS).filter(u=>u===ME||any(STUDENTS[u])).sort((a,b)=>a===ME?-1:b===ME?1:(STUDENTS[b].t||0)-(STUDENTS[a].t||0));
  if(!ids.length){el.innerHTML=`<p class="empty">${LOADED?"No one has started this workbook yet.":"Loading…"}</p>`;return}
- el.innerHTML=ids.map(u=>`<a href="${u===ME?"#me":"#student/"+encodeURIComponent(u)}"><span class="nm">${esc(nameOf(u))}</span><span class="meta">${STUDENTS[u].t?esc(new Date(STUDENTS[u].t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})):""}</span></a>`).join("");
+ el.innerHTML=ids.map(u=>{const d=STUDENTS[u];return `<a href="${u===ME?"#me":"#student/"+encodeURIComponent(u)}"><span class="nm">${esc(nameOf(u))}</span><span class="meta">${filled(d)} of ${ALLK} filled</span><span class="meta">${d.t?esc(fmt(d.t)):""}</span></a>`}).join("");
+}
+
+/* ================================================= CAREER OPTIONS (the Career Workbook's bar, same saved list) */
+const ownView=()=>viewUid()===ME&&view()==="me";
+const optList=uid=>ownView()?CAREERS.filter(c=>c.n.trim()):(STUDENTS[uid]?.careers||[]);
+function paintCareers(force){
+ const el=$("#careers");if(!el)return;const uid=viewUid();const own=ownView()&&editable();
+ if(!own){const list=STUDENTS[uid]?.careers||[];el.innerHTML=list.length?list.map(c=>`<li><span>${esc(c.n)}</span></li>`).join(""):`<li class="muted"><span>None listed yet</span></li>`;return}
+ if(!force&&(CDIRTY||el.contains(document.activeElement)))return;
+ el.innerHTML=CAREERS.map((c,i)=>`<li><input type="text" maxlength="120" aria-label="Career option ${i+1}" data-i="${i}" placeholder="${i===0?"For example: engineer, doctor, politician, jyotishi":""}"><button type="button" data-rm="${i}" aria-label="Remove option ${i+1}">×</button></li>`).join("");
+ $$("#careers input").forEach(inp=>{inp.value=CAREERS[+inp.dataset.i]?.n||"";inp.oninput=()=>{const c=CAREERS[+inp.dataset.i];if(c)c.n=inp.value;queueCareers();paintOpts()}});
+ $$("#careers [data-rm]").forEach(b=>b.onclick=()=>{CAREERS.splice(+b.dataset.rm,1);if(!CAREERS.length)CAREERS=[{i:newCid(),n:""}];paintCareers(true);queueCareers();paintOpts()});
+ const add=$("#addcar");if(add)add.disabled=CAREERS.length>=20;
+}
+let OPEDIT=false;
+function setOpen(o){OPEDIT=o;paintPin();if(o){const ins=$$("#careers input");(ins.find(i=>!i.value)||ins[0])?.focus()}else{$("#opedit")?.focus()}}
+function bindPin(){const b=$("#opedit");if(b)b.onclick=()=>setOpen(!OPEDIT);const d=$("#opdone");if(d)d.onclick=()=>setOpen(false);
+ const add=$("#addcar");if(add)add.onclick=()=>{if(CAREERS.length>=20)return;CAREERS.push({i:newCid(),n:""});paintCareers(true);const ins=$$("#careers input");ins[ins.length-1]?.focus()}}
+document.addEventListener("pointerdown",e=>{if(!OPEDIT)return;const pin=$(".pin");if(pin&&!pin.contains(e.target))setOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&OPEDIT)setOpen(false)});
+function paintPin(){
+ const box=$("#opedbox"),b=$("#opedit");if(!box||!b)return;
+ box.hidden=!OPEDIT;b.setAttribute("aria-expanded",String(OPEDIT));b.textContent=ownView()&&editable()?(optList(viewUid()).length?"Edit":"Add options"):"Options";
+}
+function paintOpts(){
+ const el=$("#pnames");if(!el)return;const list=optList(viewUid());
+ el.innerHTML=list.length?list.map(c=>`<span class="opt">${esc(c.n)}</span>`).join(""):`<span class="muted">${ownView()&&editable()?"No career options yet":"No options listed"}</span>`;
+ paintPin();
 }
 
 /* ================================================= FILL */
 const fit=t=>{if(t.hidden)return;t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
 function chipsPaint(el,ed){
- const set=el.dataset.tags,ts=parseTags(el.dataset.v);
- el.innerHTML=ed?"":(ts.length?ts.map(t=>chip(set,t,false)).join(""):`<span class="none">No tags</span>`);
+ const ts=parseTags(el.dataset.v);
+ el.innerHTML=ts.map(t=>chip(t,ed)).join("");
  const pk=$(`.picker[data-for="${el.dataset.k}"]`);if(!pk)return;
- $(".sel",pk).innerHTML=ts.filter(t=>t.startsWith("c:")).map(t=>chip(set,t,true)).join("");
  $$(".pk",pk).forEach(b=>{const on=ts.includes(b.dataset.t);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
 }
 function fill(force){
@@ -269,6 +320,8 @@ function fill(force){
  $$("textarea[data-k]").forEach(el=>{const k=el.dataset.k;if(!force&&(DIRTY.has(k)||el===document.activeElement))return;const v=d[k]||"";if(el.value!==v)el.value=v;if(el.classList.contains("xln")&&!el.classList.contains("kpn-t"))el.hidden=!v.trim()&&!(el===document.activeElement);fit(el)});
  $$("select[data-k]").forEach(el=>{if(!force&&(DIRTY.has(el.dataset.k)||el===document.activeElement))return;el.value=d[el.dataset.k]||""});
  $$("p.rov[data-k]").forEach(el=>{el.textContent=(d[el.dataset.k]||"").trim()});
+ $$("input[data-k]").forEach(el=>{const k=el.dataset.k;if(!force&&(DIRTY.has(k)||el===document.activeElement))return;el.value=d[k]||""});
+ $$(".amro[data-k]").forEach(el=>{const v=(d[el.dataset.k]||"").trim();el.textContent=v||"—"});
  $$(".kpro[data-k]").forEach(el=>{el.textContent={s:"Strong",u:"Supporting",l:"Lacking"}[d[el.dataset.k]]||""});
  $$(".chips[data-k]").forEach(el=>{if(!force&&DIRTY.has(el.dataset.k))return;el.dataset.v=d[el.dataset.k]||"";chipsPaint(el,ed)});
  pens();
@@ -288,11 +341,13 @@ function bind(ed){
  $$("textarea[data-k]").forEach(el=>{el.addEventListener("input",()=>{fit(el);queue(el.dataset.k);if(el.classList.contains("xln"))pens()});
   el.addEventListener("blur",()=>{if(DIRTY.size){clearTimeout(timer);flush()}if(el.classList.contains("xln")&&!el.classList.contains("kpn-t")&&!el.value.trim())setTimeout(()=>{if(document.activeElement!==el){el.hidden=true;pens()}},150)})});
  $$("select[data-k]").forEach(el=>el.addEventListener("change",()=>queue(el.dataset.k,true)));
+ $$("input[data-k]").forEach(el=>{el.addEventListener("input",()=>queue(el.dataset.k));el.addEventListener("blur",()=>{if(DIRTY.size){clearTimeout(timer);flush()}})});
  $$("button.xpen").forEach(b=>b.onclick=()=>{const t=$(`textarea[data-k="${b.dataset.pen}"]`);if(!t)return;t.hidden=!t.hidden;if(!t.hidden){fit(t);t.focus()}pens()});
- $$(".picker").forEach(pk=>{const el=$(`.chips[data-k="${pk.dataset.for}"]`),set=el.dataset.tags;
+ $$(".chips[data-k]").forEach(el=>el.addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b)setTags(el,parseTags(el.dataset.v).filter(x=>x!==b.dataset.rm))}));
+ $$(".picker").forEach(pk=>{const el=$(`.chips[data-k="${pk.dataset.for}"]`);
   $$(".pk",pk).forEach(b=>b.onclick=()=>{const ts=parseTags(el.dataset.v);const t=b.dataset.t;setTags(el,ts.includes(t)?ts.filter(x=>x!==t):[...ts,t])});
-  $(".sel",pk).addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b)setTags(el,parseTags(el.dataset.v).filter(x=>x!==b.dataset.rm))});
-  const ti=$(".ti",pk);ti.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==",")return;e.preventDefault();const v=ti.value.replace(/[|,]/g," ").replace(/\s+/g," ").trim().slice(0,40);ti.value="";if(!v)return;const t=canon(set,v);const ts=parseTags(el.dataset.v);if(!ts.includes(t))setTags(el,[...ts,t])});});
+  const ti=$(".ti",pk);const add=()=>{const v=ti.value.replace(/[|,]/g," ").replace(/\s+/g," ").trim().slice(0,40);ti.value="";if(!v)return;const t=canon(v);const ts=parseTags(el.dataset.v);if(!ts.includes(t))setTags(el,[...ts,t])};
+  ti.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();add()}});ti.addEventListener("blur",add)});
 }
 function paintBanner(){
  const b=$("#banner");if(!b)return;let t="";
@@ -312,7 +367,7 @@ async function connect(){
  if(user){try{ME=await user.id()}catch(e){ME=null}try{if(await user.can("data.write")===false)RO=true}catch(e){}}
  if(!ME)RO=true;
  let pending=2;const done=s=>{if(!s.metadata.fromCache&&--pending<=0&&!LOADED){LOADED=true;NOTE="";clearTimeout(tm);route()}};
- db.collection("students").onSnapshot(snap=>{const next={};snap.docs.forEach(d=>{if(/^[A-Za-z0-9_-]{1,128}$/.test(d.id))next[d.id]=clean(d.data())});STUDENTS=next;if(ME&&!snap.metadata.fromCache)adoptMD();done(snap);refresh()},
+ db.collection("students").onSnapshot(snap=>{const next={};snap.docs.forEach(d=>{if(/^[A-Za-z0-9_-]{1,128}$/.test(d.id))next[d.id]=clean(d.data())});STUDENTS=next;if(ME&&!snap.metadata.fromCache)adoptMine();done(snap);refresh()},
   ()=>{clearTimeout(tm);NOTE="The workbook stopped updating. Reopen the page to try again.";LOADED=true;paintBanner()});
  if(ME)watchCharts(ME);
  db.collection("people").onSnapshot(snap=>{snap.docs.forEach(d=>{const n=d.data()?.n;if(typeof n==="string"&&n.trim())PEOPLE[d.id]=n.trim().slice(0,60)});done(snap);names()},()=>done({metadata:{fromCache:false}}));
@@ -322,8 +377,9 @@ function names(){clearTimeout(nt);nt=setTimeout(async()=>{if(user){try{const ps=
  if(view()==="class")paintClass();const t=$("#wbtitle");if(t&&view()==="student")t.textContent=possess(viewUid())+" D1, D9 and D10"},300)}
 function refresh(){if(!LOADED)return;const v=view();if(v==="class"){paintClass();return}
  if(v==="me"&&editable()&&!$("textarea[data-k]")){route();return}
+ if(v==="me")adoptMine();
  if(v==="student"&&$("#wbtitle")?.dataset.uid!==viewUid()){route();return}
- fill(false);paintDasha()}
+ fill(false);paintDasha();paintCareers(false);paintOpts()}
 
 /* ================================================= ROUTER */
 let lastStudent=null;
@@ -340,6 +396,11 @@ function route(){
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&document.getElementById(h)&&!/^(me|class|student\/)/.test(h))return;route();scrollTo(0,0)});
 
 /* ================================================= MASTHEAD */
+const MANDALA=[["budha","shukra","chandra"],["guru","surya","mangala"],["ketu","shani","rahu"]];
+(()=>{const size=30,cell=size/3;let v=`<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><rect x=".5" y=".5" width="${size-1}" height="${size-1}" fill="none" stroke="var(--rule-strong)"/>`;
+ for(let i=1;i<3;i++)v+=`<line x1="${cell*i}" y1="0" x2="${cell*i}" y2="${size}" stroke="var(--rule)"/><line x1="0" y1="${cell*i}" x2="${size}" y2="${cell*i}" stroke="var(--rule)"/>`;
+ MANDALA.forEach((row,r)=>row.forEach((id,c)=>{v+=`<circle cx="${c*cell+cell/2}" cy="${r*cell+cell/2}" r="${cell*0.26}" fill="${G[id].hue}"/>`}));
+ const l=$("#logo");if(l)l.innerHTML=v+`</svg>`})();
 $("#nav").innerHTML=`<a href="#me" data-v="me">My workbook</a><a href="#class" data-v="class">Classmates</a><span class="sep" aria-hidden="true"></span><a href="../checklist/index.html">Career Workbook</a><a href="../remedies/index.html" target="_blank" rel="noopener">D10 Remedies ↗</a>`;
 const THEMES=["light","dim","dark"],TN={light:"Light",dim:"Dim",dark:"Dark"};
 const cur=()=>document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
