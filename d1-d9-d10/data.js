@@ -90,7 +90,12 @@ const D9=[
  S("b5","5","Trines from Moon in D9","D1 and D9 · slide 73",[B("b5",null,["What the mind likes to study"])]),
  S("b6","6","AK in D9","Slides 66, 68",[B("b6",null,[
   "Soul’s purpose","AK linked to 3H or 11H: the soul supports business","D10 placements should support the purpose shown by AK in D9, for fame"])]),
- S("b7","7","Vak siddhi","D1 and D9 · slide 72",[B("b7",null,["Moon or Mercury in trine to Jupiter","Ketu in trine to Jupiter"])])];
+ S("b7","7","Vak siddhi","D1 and D9 · slide 72",[B("b7",null,["Moon or Mercury in trine to Jupiter","Ketu in trine to Jupiter"])]),
+ S("b8","8","10th from Karakamsha","Slides 40, 47",[B("b8",null,[
+  "Karakamsha: the sign the AK occupies in D9",
+  "Count the 10th from it: that sign, its lord and grahas there show karma (Jaimini 1.2.21, kārakāṁśād daśame karma)",
+  "A separate Jaimini check of career. State the starting point before counting",
+  "Read it alongside the D10, which shows the same principle from Parashara"])])];
 
 const D10=[
  S("c1","1","Placements and dignity in D10","",[
@@ -101,12 +106,12 @@ const D10=[
   B("c1_me","Mercury",[],{sub:"Primary karaka for profession; motivation (slides 49, 62)",tags:["lord","dig"]}),
   B("c1_10l","10th lord",[],{sub:"D1 10th lord in D10: what you accomplish, and status. Also the D10 10th lord: the setting of the actual role (slides 56, 60)",tags:["lord","dig"]})]),
  S("c2","2","Bhavas of D10","",[
-  B("c2_1","Lagna",[],{sub:"Approach to career, perception and reputation; strength of karmas"}),
-  B("c2_2","2nd",[],{sub:"Wealth through profession, and what motivates you at work"}),
-  B("c2_3","3rd",[],{sub:"Initiative, communication and the desire to work"}),
-  B("c2_4","4th",[],{sub:"Work environment, office and working hours"}),
-  B("c2_5","5th",[],{sub:"New jobs, promotions and people under you"}),
-  B("c2_6","6th",[],{sub:"Service, competition and the first job"}),
+  B("c2_1","Lagna",["A strong Lagna: strong career foundation, not disturbed by minor career problems"],{sub:"Approach to career, perception and reputation; strength of karmas"}),
+  B("c2_2","2nd",["Investments related to profession","Meeting the 2H expectations leads to contentment at work"],{sub:"Wealth through profession, and what motivates you at work"}),
+  B("c2_3","3rd",["Agreements, creativity, vacations and holidays","Obstructs promotions: the 3rd causes argala to the 5th","Too strong: scattered, tries many things. Weak: cannot assert at work"],{sub:"Initiative, communication and the desire to work"}),
+  B("c2_4","4th",["Comfort and support at work","Malefics: long or erratic, stressful hours. Benefics: flexible hours, work-from-home freedom","Malefics may also give work from home, but one is not comfortable with it (class note)"],{sub:"Work environment, office and working hours"}),
+  B("c2_5","5th",["Lagna lord in the 5th: not able to delegate","Strong 5th or 5L: frequent promotions. Pratyantar dasha of the 5L can bring a new job"],{sub:"New jobs, promotions and people under you"}),
+  B("c2_6","6th",["Past debts of work, staff, job difficulties","2nd job is the 6L, thereafter the drishtis on the 6th","6th stronger than 7th: better in service"],{sub:"Service, competition and the first job"}),
   B("c2_7","7th",[],{sub:"Business, public relations and partnerships",big:[
    ["c2_7a","7th compared with 6th","7th stronger: business is promised. 6th stronger: better in service"],
    ["c2_7b","Grahas in the 7th","Can end the job and take you into business"],
@@ -114,16 +119,16 @@ const D10=[
    ["c2_7d","Grahas aspecting the 7th and their dashas","Their dasha leads to business; dasha over, business over"],
    ["c2_7e","Type of business","The strongest of the 7th graha, 7L, aspecting graha and rashi drishti"],
    ["c2_7f","Job or business","D1 Mercury, 7H, 11H; D9 AK to 3H or 11H; D10 7H over 6H; Mercury in D10 not MKS; dasha of 7th or 11th lords (slide 66)"]]}),
-  B("c2_8","8th",[],{sub:"End of service, retirement, occult and hidden work"}),
-  B("c2_9","9th",[],{sub:"Boss, mentors and dharma of work"}),
+  B("c2_8","8th",["Sabbatical, transformations","Sun in the 8th often gives astrologers; Mars can give knowledge of Tantra","8L: last profession before retirement","Some take the 8th as sabbatical; opinions differ (class note)"],{sub:"End of service, retirement, occult and hidden work"}),
+  B("c2_9","9th",["Guidance received, preceptors at work","Malefics in the 9th: overworking, harsh bosses","Lagna lord in the 9th: self-employed","9L in Lagna: the boss's favourite, but everything is delegated to you"],{sub:"Boss, mentors and dharma of work"}),
   B("c2_10","10th",[],{sub:"Karya bhava: skill, main profession and core karma",big:[
    ["c2_10a","Grahas in the 10th","Success, but with delays (slides 49–51)"],
    ["c2_10b","10th lord","Both 10th and 10L good: an expert, all-round success"],
    ["c2_10c","Mercury","Primary karaka for profession; must be well placed"],
    ["c2_10d","Main profession and core karma","What the work is; fructifies in the mid-30s"],
    ["c2_10e","Exalted grahas or Ketu in the 10th","Exalted: rise of fame. Ketu: fall from height (slides 67, 68)"]]}),
-  B("c2_11","11th",[],{sub:"Expectations, gains and the pay-cheque"}),
-  B("c2_12","12th",[],{sub:"Job change, overseas work and losses"})]),
+  B("c2_11","11th",["What you are seeking","Retrograde grahas here: big promises, no delivery","11L in the 5th: always seeking promotions or new jobs","Lagna lord in the 11th: you'll change jobs for money"],{sub:"Expectations, gains and the pay-cheque"}),
+  B("c2_12","12th",["Skill changes, as the 12th is 3rd from the 10th"],{sub:"Job change, overseas work and losses"})]),
  S("c3","3","Special considerations in D10","",[
   B("c3a","Grahas in trines from Saturn",[
    "Check in D1 and D10",
@@ -144,14 +149,17 @@ const D10=[
    "Exalted or debilitated grahas: wealth. In a kendra, money for sure. A debilitated benefic also gives stress. In the 8th: money after retirement",
    "D1 2nd and 11th lords in D10: income and gains",
    "Venus is the better karaka for finances in D10"]),
+  B("c3f","Fame",["Find the graha that dominates your work (for an astrologer, all Vedangas: Jupiter)","The rashi it occupies in D10 is what to write and talk about, e.g. Jupiter in Libra: relationships; Leo: children, power, raja yoga","Its bhava is what to do for fame: in the 5th give predictions, in the 3rd write books","Rise of fame: A10 lord powerful, strong 11th, AmK joins the 10th lord, exalted grahas in the 10th","The purpose shown by AK in D9 should be supported by D10 placements"]),
+  B("c3g","Rajya pada (A10) and authority",["Grahas in the A10 and the 10th from A10 in D10 show the extent of authority and public influence. The A10 lord must be strong for authority","AmK in the 10th from AK: great power","AK exalted, AmK strong and D1 10th lord exalted: huge political success","Rahu closely connected to AmK: political rise through manipulation or conspiracies"]),
+  B("c3h","Fall from high positions",["Saturn in the D1 10th: great rise, then fall","Ketu in the D10 10th: a major indicator of fall from height","Key lords debilitated in D10 (especially the D1 10th lord): good positions, but misses the very top or loses at the peak"]),
+  B("c3i","Career change, sabbatical and retirement",["8th: forced exit","12th: going abroad, long break, retirement","6th: job pressures causing change","3rd: short sabbaticals","9th: change in bosses, career shift","Foreign work: 10L in the 7th, 9th or 12th, or in foreign rashis"]),
   B("c3e","Other special sutras for D10",[
    "D1 10th lord well placed in D10: success whatever else",
-   "Fame: rashi and bhava of the graha that drives the work",
+   "D1 Lagna lord in D10: physical, hands-on involvement in the work",
+   "D1 yogakarakas in D10: how the yogas manifest in profession",
    "D1 and D10 Lagna signs, male or female",
    "Yuga of the D10 sign: fire, water, air, earth",
-   "Rajya pada (A10) in D10, and the 10th from it",
-   "Foreign work: 10L in 7H, 9H, 12H or foreign rashis",
-   "Career change: 8th forced exit, 12th abroad or a long break, 6th job pressure, 3rd short sabbatical, 9th new boss"])]),
+   "Bhaiya asked to keep aside the first paragraph of slide 67 (class note)"])]),
  S("c4","4","Digpala considerations","",[
   B("c4_la","Lagna",[],{sub:"Dikpala from the D1 Lagna degree",tags:["dik"],amsha:1}),
   B("c4_su","Sun",[],{tags:["dik","lord","dig"],amsha:1}),
@@ -162,7 +170,8 @@ const D10=[
   B("c4_ve","Venus",[],{tags:["dik","lord","dig"],amsha:1}),
   B("c4_sa","Saturn",[],{tags:["dik","lord","dig"],amsha:1}),
   B("c4_ra","Rahu",[],{tags:["dik","lord","dig"],amsha:1}),
-  B("c4_ke","Ketu",[],{tags:["dik","lord","dig"],amsha:1})],{dik:true})];
+  B("c4_ke","Ketu",[],{tags:["dik","lord","dig"],amsha:1})],{dik:true}),
+ S("c5","5","Subtle tips","Slide 70",[B("c5",null,["Business: Mercury must breathe; Saturn should not suffocate","Government: Sun and Jupiter elevate; Saturn sustains","Finance: Mercury counts; Jupiter multiplies; Venus attracts","Medicine: Mars cuts; Moon heals; Ketu diagnoses","Law: Jupiter knows law; Saturn enforces it","Technology: Mars builds; Mercury codes; Rahu disrupts","Arts: Venus beautifies; Moon expresses; Rahu broadcasts","Spirituality: Ketu empties; Jupiter enlightens; Mercury interprets"])])];
 
 const PARTS=[
  {id:"d1",t:"D1",s:"Overall life",secs:D1},
