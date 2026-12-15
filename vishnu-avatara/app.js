@@ -147,9 +147,9 @@ $("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTa
 const DOCS="https://github.com/deivyanshuu/jyotish-career-class/tree/main/remedies/vsn-avatara";
 const VIEWS={
  names:()=>`<header class="ph"><p class="label">Vishnu Sahasranama</p><h1>The thousand names by avatara</h1></header>${filterForm()}<p class="note" id="dbstate" hidden></p>
-  <div class="table"><table class="cards"><thead class="sticky"><tr><th>No.</th><th>Name</th><th>Avatara</th><th>Work it moves toward</th><th>Function</th></tr></thead><tbody id="rows"></tbody></table></div>`,
+  <div class="table"><table class="cards vt"><thead class="sticky"><tr><th>No.</th><th>Name</th><th>Avatara</th><th>Work it moves toward</th><th>Function</th></tr></thead><tbody id="rows"></tbody></table></div>`,
  shankara:()=>`<header class="ph"><p class="label">Beyond the thousand</p><h1>Forms Shankara names</h1><p class="lede">Forms of Vishnu that Shankara names in his commentary but that are not headwords of the Sahasranama, with the names he names them under.</p></header>${filterForm(true)}<p class="note" id="dbstate" hidden></p>
-  <div class="table"><table class="cards"><thead class="sticky"><tr><th>Form</th><th>Cited under</th><th>Avatara</th><th>Work it moves toward</th><th>Function</th></tr></thead><tbody id="xrows"></tbody></table></div>`,
+  <div class="table"><table class="cards vt vx"><thead class="sticky"><tr><th>Form</th><th>Cited under</th><th>Avatara</th><th>Work it moves toward</th><th>Function</th></tr></thead><tbody id="xrows"></tbody></table></div>`,
  sources:()=>`<header class="ph"><p class="label">Method</p><h1>Sources</h1></header>
   <section class="sec"><div class="body"><dl class="srcs">
   <dt>Shankara</dt><dd>Adi Shankara’s commentary on the Sahasranama, in R. Ananthakrishna Sastry’s translation (1901). The link is in his own words.</dd>
