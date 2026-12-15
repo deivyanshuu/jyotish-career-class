@@ -94,12 +94,12 @@ const D9=[
 
 const D10=[
  S("c1","1","Placements and dignity in D10","",[
-  B("c1_ak","AK",[],{sub:"Karmic lesson and direction",tags:["dig","lord"]}),
-  B("c1_amk","AmK",[],{sub:"Karmic expression",tags:["dig","lord"]}),
-  B("c1_ll","Lagna lord",[],{sub:"D1 Lagna lord in D10: dedication and work ethics. Also the D10 Lagna lord: how you approach the role (slides 60, 67)",tags:["dig","lord"]}),
-  B("c1_mo","Moon",[],{sub:"What work the mind enjoys (slide 67)",tags:["dig","lord"]}),
-  B("c1_me","Mercury",[],{sub:"Primary karaka for profession; motivation (slides 49, 62)",tags:["dig","lord"]}),
-  B("c1_10l","10th lord",[],{sub:"D1 10th lord in D10: what you accomplish, and status. Also the D10 10th lord: the setting of the actual role (slides 56, 60)",tags:["dig","lord"]})]),
+  B("c1_ak","AK",[],{sub:"Karmic lesson and direction",tags:["lord","dig"]}),
+  B("c1_amk","AmK",[],{sub:"Karmic expression",tags:["lord","dig"]}),
+  B("c1_ll","Lagna lord",[],{sub:"D1 Lagna lord in D10: dedication and work ethics. Also the D10 Lagna lord: how you approach the role (slides 60, 67)",tags:["lord","dig"]}),
+  B("c1_mo","Moon",[],{sub:"What work the mind enjoys (slide 67)",tags:["lord","dig"]}),
+  B("c1_me","Mercury",[],{sub:"Primary karaka for profession; motivation (slides 49, 62)",tags:["lord","dig"]}),
+  B("c1_10l","10th lord",[],{sub:"D1 10th lord in D10: what you accomplish, and status. Also the D10 10th lord: the setting of the actual role (slides 56, 60)",tags:["lord","dig"]})]),
  S("c2","2","Bhavas of D10","",[
   B("c2_1","Lagna",[],{sub:"Approach to career, perception and reputation; strength of karmas"}),
   B("c2_2","2nd",[],{sub:"Wealth through profession, and what motivates you at work"}),
@@ -154,15 +154,15 @@ const D10=[
    "Career change: 8th forced exit, 12th abroad or a long break, 6th job pressure, 3rd short sabbatical, 9th new boss"])]),
  S("c4","4","Digpala considerations","",[
   B("c4_la","Lagna",[],{sub:"Dikpala from the D1 Lagna degree",tags:["dik"],amsha:1}),
-  B("c4_su","Sun",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_mo","Moon",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_ma","Mars",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_me","Mercury",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_ju","Jupiter",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_ve","Venus",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_sa","Saturn",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_ra","Rahu",[],{tags:["dik","lord"],amsha:1}),
-  B("c4_ke","Ketu",[],{tags:["dik","lord"],amsha:1})],{dik:true})];
+  B("c4_su","Sun",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_mo","Moon",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_ma","Mars",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_me","Mercury",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_ju","Jupiter",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_ve","Venus",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_sa","Saturn",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_ra","Rahu",[],{tags:["dik","lord","dig"],amsha:1}),
+  B("c4_ke","Ketu",[],{tags:["dik","lord","dig"],amsha:1})],{dik:true})];
 
 const PARTS=[
  {id:"d1",t:"D1",s:"Overall life",secs:D1},
@@ -179,17 +179,17 @@ const SUTRAS=[
 
 /* tags for D10 Placements and dignity: [group, colour kind (as in Jyotish Discussions), tags] */
 const DIG=[
- ["Dignity","o",[["ex","Exaltation"],["db","Debilitation"],["mt","MLT"],["os","Own sign"]]],
- ["MKS","o",[["mk1","MKS from AK"],["mk2","MKS from AL of D10"],["mk3","MKS from D10 Lagna"]]],
- ["Sign","o",[["fi","Fire sign"],["wa","Water sign"],["ai","Air sign"],["ea","Earth sign"]]]];
+ ["Dignity","o",[["ex","Exalted"],["db","Debilitated"],["mt","Moolatrikona"],["os","Own sign"]]],
+ ["MKS","o",[["mk1","MKS from AK","from AK"],["mk2","MKS from AL of D10","from AL of D10"],["mk3","MKS from D10 Lagna","from D10 Lagna"]]],
+ ["Element","o",[["fi","Fire sign"],["wa","Water sign"],["ai","Air sign"],["ea","Earth sign"]]]];
 /* the ten dikpalas, for Digpala considerations */
 const DIKT=[["Dikpala","g",[["dk_in","Indra",0,"#d9541e"],["dk_ag","Agni",0,"#c4609c"],["dk_ya","Yama",0,"#c0392b"],["dk_na","Nairruti",0,"#5b4b8a"],["dk_va","Varuna",0,"#4a5a8a"],["dk_vy","Vayu",0,"#6f93c4"],["dk_ku","Kubera",0,"#2e9e6a"],["dk_is","Ishana",0,"#c8960e"],["dk_br","Brahma"],["dk_an","Ananta"]]]];
 /* lordships and karakas: for Placements and dignity, and for Digpala */
 const ORD=n=>n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
 const LORD=[
- ["Lord in D1","h",Array.from({length:12},(_,i)=>["a"+(i+1),i?ORD(i+1)+" lord D1":"Lagna lord D1",i?ORD(i+1):"Lagna"])],
- ["Lord in D10","h",Array.from({length:12},(_,i)=>["b"+(i+1),i?ORD(i+1)+" lord D10":"Lagna lord D10",i?ORD(i+1):"Lagna"])],
- ["Karaka","r",[["ak","AK"],["amk","AmK"],["bk","BK"],["mk","MK"],["pik","PiK"],["pk","PK"],["gk","GK"],["dk","DK"]]]];
+ ["Lordship in D1","h",Array.from({length:12},(_,i)=>["a"+(i+1),(i?ORD(i+1):"Lagna")+" lord D1",(i?ORD(i+1):"Lagna")+" lord"])],
+ ["Lordship in D10","h",Array.from({length:12},(_,i)=>["b"+(i+1),(i?ORD(i+1):"Lagna")+" lord D10",(i?ORD(i+1):"Lagna")+" lord"])],
+ ["Chara karakas","r",[["ak","AK"],["amk","AmK"],["bk","BK"],["mk","MK"],["pik","PiK"],["pk","PK"],["gk","GK"],["dk","DK"]]]];
 
 const KP=[["Business / Trading","2, 7, 10, 11"],["Corporate Job / Service","6, 10, 2"],["Medicine / Healing","4, 5, 9, 11 + 6, 8, 12"],["Law / Judiciary","6, 7, 9, 10"],["IT / Technology","3, 5, 11"],["Teaching / Academia","4, 5, 9"],["Defence / Police","3, 6, 10"],["Arts / Acting / Music","3, 5, 11, 2"],["Spirituality / Astrology","5, 8, 12"]];
 

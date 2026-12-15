@@ -83,7 +83,7 @@ textarea.xn{margin-top:var(--s2)}
 .cmp input.ti{width:100%;background:#fff;color:#2b1c06;border:1px solid rgba(77,59,43,.24);border-radius:6px;padding:8px 10px;font:15px/1.45 var(--text);box-sizing:border-box;min-height:0}
 .cmp input.ti:focus{outline:2px solid #C99A45;box-shadow:none}
 .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.grp > span{font:600 10px/1.3 'Cinzel','Literata',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#75614B;min-width:92px}
+.grp > span{font:600 10px/1.3 'Cinzel','Literata',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#75614B;min-width:128px}
 .pk{cursor:pointer;opacity:.62;background:#fff;font-size:11px;padding:1px 8px;transition:opacity .15s}
 .pk:hover{opacity:1}
 .pk.on{opacity:1;box-shadow:0 0 0 2px #C99A45}
