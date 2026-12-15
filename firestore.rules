@@ -1,20 +1,22 @@
 rules_version = '2';
 // Anyone can read. Each visitor signs in anonymously, and can create, change or
 // delete only documents whose id is their own sign-in id, so nobody can wipe
-// another person's entries. Everything else is closed.
+// another person's entries. A workbook can also keep extra entries under its own
+// id plus "_e" and a number (students and people only). Everything else is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
     function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+    function mineOrEntry(uid) { return mine(uid) || (request.auth != null && uid.matches(request.auth.uid + '_e[0-9]{1,3}')); }
 
     match /students/{uid} {
       allow read: if true;
-      allow write: if mine(uid);
+      allow write: if mineOrEntry(uid);
       match /charts/{tab} {
         allow read: if true;
-        allow write: if mine(uid) && tab in ['d1','chalit','d9','d10','amsha','ashtaka','kp','x1','x2'];
+        allow write: if mineOrEntry(uid) && tab in ['d1','chalit','d9','d10','amsha','ashtaka','kp','x1','x2'];
       }
     }
-    match /people/{uid} { allow read: if true; allow write: if mine(uid); }
+    match /people/{uid} { allow read: if true; allow write: if mineOrEntry(uid); }
     match /vsn/{uid}    { allow read: if true; allow write: if mine(uid); }
     match /lsn/{uid}    { allow read: if true; allow write: if mine(uid); }
     match /nt/{uid}     { allow read: if true; allow write: if mine(uid); }

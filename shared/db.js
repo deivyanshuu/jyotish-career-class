@@ -34,11 +34,18 @@
   function ownId() { let id = lsGet("uid", null); if (!id) { id = "local-" + Math.random().toString(36).slice(2, 12); lsSet("uid", id) } return id }
   function rename(from, to) { /* move this browser's documents to a new owner id */
     if (!from || from === to) return;
-    lpaths().forEach(p => { const s = p.split("/"); if (!s.includes(from)) return; const q = s.map(x => x === from ? to : x).join("/"); if (lget(q) === undefined) lput(q, lget(p)); lput(p, undefined) });
+    const sw = x => x === from ? to : x.startsWith(from + "_e") ? to + x.slice(from.length) : x;
+    try { const e = lsGet("entry", ""); if (e && sw(e) !== e) lsSet("entry", sw(e)) } catch (x) {}
+    lpaths().forEach(p => { const s = p.split("/"); if (!s.some(x => sw(x) !== x)) return; const q = s.map(sw).join("/"); if (lget(q) === undefined) lput(q, lget(p)); lput(p, undefined) });
   }
 
   let ME = ownId(), FS = null, AUTH = null, SHARE = false, READY = false, NOTE = "";
-  const mine = p => p.split("/").includes(ME);
+  /* entries: on the two workbook pages a person can keep more than one workbook, each under
+     their own id plus "_e" and a number (students/<id>_e2 and people/<id>_e2 for its name) */
+  const WB = /\/(checklist|d1-d9-d10)\//.test(location.pathname);
+  const isMine = x => x === ME || (x.startsWith(ME + "_e") && /^_e[0-9]{1,3}$/.test(x.slice(ME.length)));
+  const mine = p => p.split("/").some(isMine);
+  const cur = () => { const e = lsGet("entry", ""); return WB && e && isMine(e) && e !== ME && lget("students/" + e) !== undefined ? e : ME };
   const snapDoc = (id, d) => ({ id, exists: d !== undefined, data: () => clone(d), metadata: { fromCache: false, hasPendingWrites: false } });
   const subs = [];
 
@@ -46,7 +53,7 @@
     const n = s.col.split("/").length + 1;
     const loc = lpaths().filter(p => p.startsWith(s.col + "/") && p.split("/").length === n).map(p => snapDoc(p.split("/").pop(), lget(p)));
     const seen = new Set(loc.map(d => d.id));
-    const docs = mine(s.col) ? loc : loc.concat((s.remote || []).filter(d => d.id !== ME && !seen.has(d.id)));
+    const docs = mine(s.col) ? loc : loc.concat((s.remote || []).filter(d => !isMine(d.id) && !seen.has(d.id)));
     s.fn({ docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: { fromCache: false } });
   }
   let onChange = () => {};
@@ -81,14 +88,17 @@
       }
     })
   };
-  const user = { id: async () => ME, can: async () => true, profiles: async () => ({}) };
+  const user = { id: async () => cur(), can: async () => true, profiles: async () => ({}) };
 
   /* ---------- the class database ---------- */
   const signedIn = () => new Promise(ok => { const off = AUTH.onAuthStateChanged(u => { off(); ok(u) }) });
   const signIn = async () => AUTH.currentUser || (await AUTH.signInAnonymously()).user;
-  async function remoteOwn(uid) { /* every class-database path that belongs to uid */
+  async function remoteOwn(uid) { /* every class-database path that belongs to uid, extra entries included */
+    const ids = [uid];
+    try { const q = await FS.collection("students").get(); q.docs.forEach(d => { if (d.id.startsWith(uid + "_e") && /^_e[0-9]{1,3}$/.test(d.id.slice(uid.length))) ids.push(d.id) }) } catch (e) {}
     const ps = OWN.map(c => c + "/" + uid);
-    try { const q = await FS.collection("students/" + uid + "/charts").get(); q.docs.forEach(d => ps.push("students/" + uid + "/charts/" + d.id)) } catch (e) {}
+    ids.slice(1).forEach(id => ps.push("students/" + id, "people/" + id));
+    await Promise.all(ids.map(id => FS.collection("students/" + id + "/charts").get().then(q => q.docs.forEach(d => ps.push("students/" + id + "/charts/" + d.id)), () => {})));
     return ps;
   }
   async function pull(uid) { /* a visitor from before this change: bring their shared work into this browser */
@@ -156,7 +166,8 @@
     lpaths().filter(mine).sort().forEach(p => {
       const s = p.split("/"), v = lget(p);
       if (v === undefined) return;
-      if (s[0] === "students" && s[2] === "charts") out.push({ label: "Chart: " + (TABN[s[3]] || s[3]), go: () => db.doc(p).delete() });
+      if (s[0] === "students" && s[2] === "charts") out.push({ label: "Chart: " + (TABN[s[3]] || s[3]) + (s[1] !== ME ? " · " + entryName(s[1]) : ""), go: () => db.doc(p).delete() });
+      else if (s[0] === "students" && s.length === 2 && s[1] !== ME) out.push({ label: "Whole entry: " + entryName(s[1]), go: () => dropEntry(s[1]) });
       else if (s[0] === "students" && s.length === 2) out.push({ label: "Workbook notes, ticks, tags and career options (both workbooks)", go: () => db.doc(p).delete() });
       else if (COLN[s[0]] && v && v.e && typeof v.e === "object")
         Object.keys(v.e).filter(k => v.e[k]).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0) || a.localeCompare(b))
@@ -182,6 +193,48 @@
     });
   }
 
+  /* ---------- entries: Add another entry, switch between entries, Modify classmate's entry (as a copy) ---------- */
+  function entryIds() {
+    const ids = lpaths().map(p => p.split("/")).filter(s => s[0] === "students" && s.length === 2 && isMine(s[1]) && s[1] !== ME).map(s => s[1]);
+    return [ME].concat(ids.sort((a, b) => (+a.slice(ME.length + 2)) - (+b.slice(ME.length + 2))));
+  }
+  function entryName(id) { const d = lget("people/" + id); return (d && typeof d.n === "string" && d.n.trim()) || (id === ME ? myName() || "My workbook" : "Entry " + id.slice(ME.length + 2)) }
+  function nextEntry() { let n = 1; entryIds().forEach(id => { if (id !== ME) n = Math.max(n, +id.slice(ME.length + 2)) }); return n < 999 ? ME + "_e" + (n + 1) : null }
+  function useEntry(id) { lsSet("entry", id === ME ? "" : id); location.hash = "me"; location.reload() }
+  async function dropEntry(id) {
+    const ps = lpaths().filter(p => p === "students/" + id || p.startsWith("students/" + id + "/") || p === "people/" + id);
+    await Promise.all(ps.map(p => db.doc(p).delete()));
+    if (cur() === id || lsGet("entry", "") === id) { lsSet("entry", ""); location.reload() }
+  }
+  function makeEntry(n, data, charts) {
+    const id = nextEntry(); if (!id) throw { code: "resource_exhausted" };
+    const put = (p, v) => { lput(p, v); mirror(p) };
+    put("people/" + id, { n });
+    put("students/" + id, Object.assign({}, data || {}, { t: Date.now() }));
+    (charts || []).forEach(c => put("students/" + id + "/charts/" + c.id, c.v));
+    useEntry(id);
+  }
+  function askEntry(label, value, go) {
+    if (document.querySelector(".namebar")) return;
+    const f = document.createElement("form");
+    f.className = "namebar";
+    f.innerHTML = '<label>' + escH(label) + ' <input name="n" maxlength="60" required></label><button type="submit">Add entry</button><button type="button" class="nb-x">Cancel</button><span class="nb-m" role="status"></span>';
+    f.n.value = value || "";
+    f.onsubmit = async e => {
+      e.preventDefault(); const n = f.n.value.trim().slice(0, 60); if (!n) return;
+      const sb = f.querySelector("[type=submit]"); sb.disabled = true; sb.textContent = "Adding…";
+      try { await go(n) } catch (x) { sb.disabled = false; sb.textContent = "Add entry"; f.querySelector(".nb-m").textContent = "Couldn’t add it. Try again." }
+    };
+    f.querySelector(".nb-x").onclick = () => f.remove();
+    document.body.appendChild(f); f.n.focus(); f.n.select();
+  }
+  const viewing = () => { const h = decodeURIComponent(location.hash.slice(1)); if (!h.startsWith("student/")) return null; const u = h.slice(8); return /^[A-Za-z0-9_-]{1,128}$/.test(u) && !isMine(u) ? u : null };
+  async function copyOf(uid) {
+    const [s, p, q] = await Promise.all([FS.doc("students/" + uid).get(), FS.doc("people/" + uid).get(), FS.collection("students/" + uid + "/charts").get()]);
+    const n = p.exists && p.data() && typeof p.data().n === "string" ? p.data().n.trim() : "Classmate";
+    return { n: (n + " (copy)").slice(0, 60), data: s.exists ? s.data() : {}, charts: q.docs.map(d => ({ id: d.id, v: d.data() })) };
+  }
+
   function askName(then) {
     if (document.querySelector(".namebar")) return;
     const f = document.createElement("form");
@@ -194,7 +247,7 @@
   function button() {
     const tools = document.querySelector(".mast .tools"); if (!tools || document.getElementById("share")) return;
     const st = document.createElement("style");
-    st.textContent = "#share[aria-pressed=true]{border-color:var(--ink-2,#555);color:var(--ink,#222)}#share:disabled{opacity:.6;cursor:default}"
+    st.textContent = "#entrysel{background:var(--paper,#fff);max-width:14em}#share[aria-pressed=true]{border-color:var(--ink-2,#555);color:var(--ink,#222)}#share:disabled{opacity:.6;cursor:default}"
       + ".namebar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;padding:10px 16px;background:var(--paper,#f6f1e6);border-top:1px solid var(--rule-strong,#bba);font-size:.9rem}.namebar label{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:var(--ink-2,#444)}.namebar input{font:inherit;border:0;border-bottom:1px solid var(--ink,#222);background:none;padding:2px 0;min-width:12em;color:var(--ink,#222)}.namebar button{font:inherit;padding:4px 14px;border:1px solid var(--ink,#222);background:var(--ink,#222);color:var(--paper,#fff);cursor:pointer}.namebar .nb-x{background:none;color:var(--ink,#222)}"
       + ".delbar{display:block;max-height:55vh;overflow:auto}.delbar .db-h{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}.delbar .db-m{flex:1;color:var(--ink-2,#444)}.delbar ul{list-style:none;margin:0;padding:0}.delbar li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--rule,#ddd)}.delbar p{margin:4px 0}";
     document.head.appendChild(st);
@@ -219,7 +272,35 @@
     del.title = "Delete any one of your own entries";
     del.onclick = delPanel;
     tools.insertBefore(del, b.nextSibling);
-    const paintDel = () => { del.hidden = !myEntries().length; if (document.querySelector(".delbar")) delPanel() };
+    let paintDel0 = () => { del.hidden = !myEntries().length; if (document.querySelector(".delbar")) delPanel() };
+    if (WB) {
+      const sel = document.createElement("select");
+      sel.className = "tbtn"; sel.id = "entrysel"; sel.title = "Switch to another of your entries";
+      sel.onchange = () => useEntry(sel.value);
+      const add = document.createElement("button");
+      add.type = "button"; add.className = "tbtn"; add.id = "addentry"; add.textContent = "Add another entry";
+      add.title = "Start a new, empty workbook alongside this one";
+      add.onclick = () => askEntry("Name of this entry", "", async n => makeEntry(n));
+      const cp = document.createElement("button");
+      cp.type = "button"; cp.className = "tbtn"; cp.id = "copyentry"; cp.textContent = "Modify classmate’s entry";
+      cp.title = "Make your own copy of this workbook to change. Theirs stays as it is.";
+      cp.onclick = async () => {
+        const u = viewing(); if (!u || !FS) return;
+        cp.disabled = true; cp.textContent = "Copying…";
+        try { const c = await copyOf(u); cp.disabled = false; cp.textContent = "Modify classmate’s entry"; askEntry("Name of your copy", c.n, async n => makeEntry(n, c.data, c.charts)) }
+        catch (e) { cp.disabled = false; cp.textContent = "Couldn’t copy it. Try again." ; setTimeout(() => cp.textContent = "Modify classmate’s entry", 4000) }
+      };
+      tools.insertBefore(sel, del.nextSibling); tools.insertBefore(add, sel); tools.insertBefore(cp, sel.nextSibling);
+      const paintEnt = () => {
+        const ids = entryIds(), c = cur();
+        sel.hidden = ids.length < 2;
+        sel.innerHTML = ids.map(id => '<option value="' + escH(id) + '"' + (id === c ? " selected" : "") + '>' + escH(entryName(id)) + '</option>').join("");
+        cp.hidden = !viewing() || !FS;
+      };
+      addEventListener("hashchange", paintEnt);
+      const was = paintDel0; paintDel0 = () => { was(); paintEnt() };
+    }
+    const paintDel = () => { paintDel0() };
     onChange = paintDel; paintDel();
   }
   const show = () => start().then(button);
