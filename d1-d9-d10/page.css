@@ -1,5 +1,4 @@
-/* D1, D9 and D10: the Career Workbook's look, one column, three charts folded */
-main{max-width:900px}
+/* D1, D9 and D10: the Career Workbook page, charts and dasha on the left, the three charts folded on the right */
 .ph{margin-bottom:var(--s5);padding-bottom:var(--s5)}
 .ph .lede{margin-top:var(--s2)}
 
@@ -13,7 +12,7 @@ main{max-width:900px}
 .part > summary h2{font-size:clamp(1.7rem,3vw,2.2rem)}
 .part > summary .ps{font-size:.62em;color:var(--ink-2)}
 .part > summary:hover h2{color:var(--accent)}
-.pbody{padding:0 0 var(--s6) 34px}
+.pbody{padding:0 0 var(--s6) 22px}
 @media (max-width:640px){.pbody{padding-left:0}}
 .phead{font:italic 500 1.25rem/1.45 var(--display);color:var(--ink-2);margin:0 0 var(--s2);max-width:var(--measure)}
 
@@ -28,7 +27,11 @@ main{max-width:900px}
 .xsub{margin:0 0 var(--s1);font-size:.92rem;color:var(--muted);line-height:1.45;max-width:var(--measure)}
 .xgoto{font-weight:400;font-size:.85rem;color:var(--muted);white-space:nowrap;margin-left:4px}
 .xlist{margin-top:var(--s2)}
-textarea.xn{min-height:3.4em;margin-top:var(--s2)}
+textarea.xn{min-height:7.5em;margin-top:var(--s2);line-height:1.55}
+.xlr .xt{flex:1;min-width:0;position:relative;padding-left:16px}
+.xlr .xt::before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--rule-strong)}
+.xl textarea.xln{width:calc(100% - 16px);margin-left:16px;min-height:4.5em}
+.xl .xln-ro{margin-left:16px}
 .flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{background:var(--paper-2)}100%{background:transparent}}
 
@@ -89,7 +92,8 @@ textarea.xn{min-height:3.4em;margin-top:var(--s2)}
 .pk:hover{opacity:1}
 .pk.on{opacity:1;box-shadow:0 0 0 2px var(--c)}
 .cmp-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cmp-b .ti{flex:1 1 14rem;min-height:34px;font-size:.92rem;padding:4px 8px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--paper)}
+.cmp-b .sel:empty{display:none}
+.cmp-b .ti{flex:1 1 12rem;min-height:34px;font-size:.92rem;padding:4px 8px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--paper)}
 .cmp-b .ti:focus{border-color:var(--accent);box-shadow:none}
 @media (max-width:640px){.grp > span{min-width:100%}}
 .ent + .ent{border-top:1px dotted var(--rule-strong);padding-top:var(--s4)}
