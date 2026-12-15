@@ -73,27 +73,24 @@ textarea.xn{margin-top:var(--s2)}
 .xh .chips{display:inline-flex;flex-wrap:wrap;gap:5px;vertical-align:2px;margin-left:8px}
 .xh .chips:empty{display:none}
 .tg{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 'Cinzel','Literata',Georgia,serif;letter-spacing:.05em;border:1px solid;font-style:normal}
-.tg-g{--c:#C99A45;border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,#fff)!important;color:#2b1c06}
-.tg-r{border-color:#6b4fc9;color:#4d36a3;background:rgba(107,79,201,.1)}
-.tg-h{border-color:#1f7f89;color:#16626a;background:rgba(31,127,137,.1)}
-.tg-o{border-color:#8A6420;color:#8A6420;background:rgba(201,154,69,.12)}
+/* tag colours follow the theme: light values here, dark and dim below */
+:root{--tg-mix:#fff;--tg-ink:#2b1c06;--tg-o:#8A6420;--tg-h:#16626a;--tg-hb:#1f7f89;--tg-r:#4d36a3;--tg-rb:#6b4fc9;--tg-bg:#FCF7EA;--tg-pk:#fff;--tg-lbl:#75614B;--tg-in:#fff;--tg-inb:rgba(77,59,43,.24)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]):not([data-theme="dim"]){--tg-mix:var(--paper);--tg-ink:var(--ink);--tg-o:#d2a85a;--tg-h:#5fc3cc;--tg-hb:#5fc3cc;--tg-r:#a993f0;--tg-rb:#a993f0;--tg-bg:var(--paper-2);--tg-pk:var(--paper);--tg-lbl:var(--muted);--tg-in:var(--paper);--tg-inb:var(--rule-strong)} }
+:root[data-theme="dark"],:root[data-theme="dim"]{--tg-mix:var(--paper);--tg-ink:var(--ink);--tg-o:#d2a85a;--tg-h:#5fc3cc;--tg-hb:#5fc3cc;--tg-r:#a993f0;--tg-rb:#a993f0;--tg-bg:var(--paper-2);--tg-pk:var(--paper);--tg-lbl:var(--muted);--tg-in:var(--paper);--tg-inb:var(--rule-strong)}
+.tg-g{--c:#C99A45;border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--tg-mix))!important;color:var(--tg-ink)}
+.tg-r{border-color:var(--tg-rb);color:var(--tg-r);background:rgba(107,79,201,.1)}
+.tg-h{border-color:var(--tg-hb);color:var(--tg-h);background:rgba(31,127,137,.1)}
+.tg-o{border-color:var(--tg-o);color:var(--tg-o);background:rgba(201,154,69,.12)}
 .tx{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0}
-.cmp{display:grid;gap:8px;background:#FCF7EA;border:1px solid #C99A45;border-radius:10px;padding:12px;margin:var(--s2) 0 0}
-.cmp-l{font:600 10.5px/1.3 'Cinzel','Literata',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#8A6420}
-.cmp input.ti{width:100%;background:#fff;color:#2b1c06;border:1px solid rgba(77,59,43,.24);border-radius:6px;padding:8px 10px;font:15px/1.45 var(--text);box-sizing:border-box;min-height:0}
+.cmp{display:grid;gap:8px;background:var(--tg-bg);border:1px solid #C99A45;border-radius:10px;padding:12px;margin:var(--s2) 0 0}
+.cmp-l{font:600 10.5px/1.3 'Cinzel','Literata',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tg-o)}
+.cmp input.ti{width:100%;background:var(--tg-in);color:var(--tg-ink);border:1px solid var(--tg-inb);border-radius:6px;padding:8px 10px;font:15px/1.45 var(--text);box-sizing:border-box;min-height:0}
 .cmp input.ti:focus{outline:2px solid #C99A45;box-shadow:none}
 .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.grp > span{font:600 10px/1.3 'Cinzel','Literata',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#75614B;min-width:128px}
-.pk{cursor:pointer;opacity:.62;background:#fff;font-size:11px;padding:1px 8px;transition:opacity .15s}
+.grp > span{font:600 10px/1.3 'Cinzel','Literata',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tg-lbl);min-width:128px}
+.pk{cursor:pointer;opacity:.62;background:var(--tg-pk);font-size:11px;padding:1px 8px;transition:opacity .15s}
 .pk:hover{opacity:1}
 .pk.on{opacity:1;box-shadow:0 0 0 2px #C99A45}
-:root[data-theme="dark"] .cmp,:root[data-theme="dim"] .cmp{background:var(--paper-2)}
-:root[data-theme="dark"] .pk,:root[data-theme="dim"] .pk{background:var(--paper)}
-:root[data-theme="dark"] .tg-o,:root[data-theme="dim"] .tg-o,:root[data-theme="dark"] .cmp-l,:root[data-theme="dim"] .cmp-l{border-color:#d2a85a;color:#d2a85a}
-:root[data-theme="dark"] .tg-h,:root[data-theme="dim"] .tg-h{border-color:#5fc3cc;color:#5fc3cc}
-:root[data-theme="dark"] .tg-r,:root[data-theme="dim"] .tg-r{border-color:#a993f0;color:#a993f0}
-:root[data-theme="dark"] .grp > span,:root[data-theme="dim"] .grp > span{color:var(--muted)}
-:root[data-theme="dark"] .cmp input.ti,:root[data-theme="dim"] .cmp input.ti{background:var(--paper);color:var(--ink);border-color:var(--rule-strong)}
 @media (max-width:640px){.grp > span{min-width:100%}}
 
 /* Amsha ruler, typed by the student */
