@@ -56,7 +56,7 @@ const D1=[
    "4th from Sun: where bigger wealth comes from",
    "Hora Lagna: money flow",
    "GK: investments"]),
-  B("a6b","2nd",[],{go:{to:"line-2nd",t:"2nd in section 2"},note:"New points on the 2nd"}),
+  B("a6b","2nd",[],{go:{to:"line-2nd",t:"2nd in section 2",up:1},note:"New points on the 2nd"}),
   B("a6c","11th"),
   B("a6d","9th"),
   B("a6e","5th")]),
@@ -133,7 +133,7 @@ const D10=[
   B("c3b","MKS",[
    "Judge from the AK in D10 first, the AL of D10 second, the D10 Lagna third",
    "Severity: Mercury, Sun, Saturn, Jupiter, Moon, Mars, Venus, Rahu and Ketu"],
-   {go:{to:"s-c1",t:"Tag MKS in Placements and dignity"}}),
+   {go:{to:"s-c1",t:"Tag MKS in Placements and dignity",up:1}}),
   B("c3c","Raja yogas",[
    "Chandra-Mangala: political or economic power",
    "AK–AmK conjunction: great professional authority",

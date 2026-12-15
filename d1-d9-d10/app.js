@@ -57,7 +57,7 @@ function line(l,id,ed){
  const x=typeof l==="string"?l:l.x;const lk="l_"+id,pk="p_"+id;
  return `<li class="xl"${l.a?` id="${l.a}"`:""}><div class="xlr"><label class="cktop">${ed?`<input type="checkbox" class="ckbox" data-k="${lk}" aria-label="Checked in my chart">`:`<span class="ckro" data-k="${lk}" aria-hidden="true"></span>`}<span class="xt">${esc(x)}</span></label>${ed?`<button type="button" class="xpen" data-pen="${pk}" aria-label="Write a note on this line" aria-expanded="false">${PEN}</button>`:""}</div>${ed?`<textarea class="xln" data-k="${pk}" rows="1" maxlength="12000" aria-label="Your note on this line" placeholder="Your note" hidden></textarea>`:`<p class="rov xln-ro" data-k="${pk}"></p>`}</li>`;
 }
-const go=g=>g?` <a class="xgoto" href="#${g.to}" data-go="${g.to}">${esc(g.t)} ↓</a>`:"";
+const go=g=>g?` <a class="xgoto" href="#${g.to}" data-go="${g.to}">${esc(g.t)} ${g.up?"↑":"↓"}</a>`:"";
 function tagsHTML(b,ed){
  const k="t_"+b.id;
  return `<div class="tagrow"><div class="tags chips" data-k="${k}" data-tags="${b.tags}" data-v=""></div>${ed?`<button type="button" class="add addtag" aria-expanded="false" aria-controls="pk-${b.id}">+ Tags</button>`:""}</div>
