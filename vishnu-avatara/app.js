@@ -162,7 +162,7 @@ const VIEWS={
   <p>The function tags are shared with the <a href="../remedies/index.html#avatara">D10 Remedies</a> page: a tag made on either page shows on both.</p>
   <p>Full notes, name by name: <a href="${DOCS}">method and documentation</a>.</p></div></section>`};
 const NAV=[["names","Names"],["shankara","Forms Shankara names"],["sources","Sources"]];
-function route(){const v=(location.hash.slice(1).split("/")[0])||"names";const view=VIEWS[v]?v:"names";
+function route(){const dg=$("#dlg");if(dg&&dg.open)dg.close();const v=(location.hash.slice(1).split("/")[0])||"names";const view=VIEWS[v]?v:"names";
  $("#main").innerHTML=VIEWS[view]();$$("#nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===view?"page":"false"));
  document.title=(view==="names"?"":NAV.find(x=>x[0]===view)[1]+" — ")+"Vishnu Avatara";wire();paint();window.scrollTo(0,0)}
 $("#nav").innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-v="${k}">${l}</a>`).join("");
