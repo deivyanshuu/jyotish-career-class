@@ -136,3 +136,5 @@ td.no{color:var(--bad);font-weight:600}
 .avb .label{margin-top:var(--s2)}
 .avb .avl .sep{color:var(--muted);margin:0 .5em;font-size:.9rem}
 .avb details p{margin-top:var(--s2)}
+/* the sticky table header needs the page, not the table box, as its scroller */
+.table:has(> table > thead.sticky){overflow:visible}

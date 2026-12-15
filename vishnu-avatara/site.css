@@ -1,0 +1,16 @@
+/* Vishnu Avatara: small additions to the D10 Remedies styles */
+.gl{font-family:var(--text);color:var(--muted)}
+.sec2{color:var(--ink-2)}
+td .nm .dev{font-size:1.08rem}
+.fnbtn{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.fnbtn:hover .muted,.fnbtn:hover .fns{color:var(--accent)}
+.fns.mine{font-weight:600}
+table.cards td[data-l="Work"]{max-width:46ch}
+.cites{list-style:none;margin:var(--s2) 0 var(--s3);padding:0}
+.cites li{padding:var(--s2) 0;border-top:1px solid var(--rule)}
+.avb>p:last-child{margin-top:var(--s2)}
+.fld{display:flex;flex-direction:column;margin-top:var(--s4)}
+.fld textarea{min-height:9em}
+.srcs dt{font-weight:600;margin-top:var(--s4)}
+.srcs dd{margin:var(--s1) 0 0;max-width:var(--measure)}
+.body>p{max-width:var(--measure)}

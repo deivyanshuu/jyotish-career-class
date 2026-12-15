@@ -146,6 +146,8 @@
   const COLN = { vsn: "Vishnu name", lsn: "Lalitha name", nt: "Narayana texts, line", sl: "Saundarya Lahari, shloka" };
   function nameOf(col, key) {
     const set = col === "vsn" ? window.VSN : col === "lsn" ? window.LSN : null;
+    const x = col === "vsn" && window.VSNX && window.VSNX.find(f => f[0] === key);
+    if (x) return " · " + x[1] + " (named by Shankara)";
     const r = set && set.names && set.names[+key - 1];
     return r && r[0] === +key ? " · " + r[2] : "";
   }

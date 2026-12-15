@@ -136,7 +136,7 @@ async function connect(){
  DBSTATE="on";paintState();
  let pending=COLS.length+1;
  const done=snap=>{if(!snap.metadata.fromCache&&!LOADED&&--pending<=0){LOADED=true;clearTimeout(timer);LOADNOTE="";paintState()}};
- COLS.forEach(col=>{db.collection(col).onSnapshot(snap=>{const next={};snap.docs.forEach(d=>{const e=d.data()?.e;if(!e||typeof e!=="object")return;const m={};for(const k in e){const c=clean(e[k]);if(c)m[k]=c}next[d.id]=m});TG[col]=next;resolveNames();refreshMarks(col);done(snap)},
+ COLS.forEach(col=>{db.collection(col).onSnapshot(snap=>{const next={};snap.docs.forEach(d=>{const e=d.data()?.e;if(!e||typeof e!=="object")return;const m={};for(const k in e){if(col==="vsn"&&!/^\d+$/.test(k))continue;/* forms outside the thousand are tagged on the Vishnu Avatara site */const c=clean(e[k]);if(c)m[k]=c}next[d.id]=m});TG[col]=next;resolveNames();refreshMarks(col);done(snap)},
   err=>{clearTimeout(timer);LOADNOTE="Classmates’ tags stopped updating. Reopen the page to try again.";paintState()})});
  db.collection("people").onSnapshot(snap=>{snap.docs.forEach(d=>{const n=d.data()?.n;if(typeof n==="string"&&n.trim())PEOPLE[d.id]=n.trim().slice(0,60)});resolveNames();COLS.forEach(refreshMarks);done(snap)},()=>{});
 }
