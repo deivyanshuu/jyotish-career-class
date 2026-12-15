@@ -198,7 +198,7 @@ const BZ=[
    "Saturn aspecting the 10th, or the 6th lord related: start from a modest job (class note)",
    "Ask the person their preferences when choosing among options (class note)"])]),
  S("z2","2","D10: 7th house","",[
-  B("z2l",null,[],{go:{to:"b-c2_7",t:"D10 7th bhava"},nobox:true}),
+  B("z2l",null,[],{go:{to:"b-c2_7",t:"D10 7th bhava",up:true},nobox:true}),
   B("z2a","Mercury: dignity, MKS, rashi",[
    "Mercury should not be MKS in any way (from AK, AL of D10 or D10 Lagna)"],
    {go:{to:"s-c1",t:"D10 Placements and dignity",up:true}}),
